@@ -57,7 +57,6 @@
       padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
     }
 
-    /* Шапка */
     .topbar {
       display: flex;
       justify-content: space-between;
@@ -107,7 +106,6 @@
     .icon-btn:active { transform: scale(0.96); }
     .icon-btn:hover { border-color: rgba(255,255,255,0.2); background: var(--surface-2); }
 
-    /* Главная карточка LIVE */
     .hero {
       background: linear-gradient(160deg, rgba(28, 34, 52, 0.92), rgba(16, 19, 30, 0.96));
       border: 1px solid var(--border);
@@ -230,7 +228,6 @@
     }
     .hero-next strong { color: var(--text); font-weight: 600; }
 
-    /* Навигация по датам */
     .nav-row {
       display: flex;
       justify-content: space-between;
@@ -281,7 +278,6 @@
     }
     .arrow-btn:active { transform: scale(0.93); }
 
-    /* Полоса дней недели */
     .days-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -307,7 +303,6 @@
     .day-pill .d-num { font-size: 0.96rem; font-weight: 800; color: var(--text); }
     .day-pill.today { border-color: rgba(99, 141, 255, 0.45); }
 
-    /* Красная пометка дней с изменениями (прошлых, сегодня и будущих) */
     .day-pill.has-changes {
       background: var(--red-soft);
       border-color: var(--red-border);
@@ -340,7 +335,6 @@
     }
     .day-pill.active .change-dot { background: #fff; box-shadow: none; }
 
-    /* Заголовок выбранного дня */
     .day-header {
       display: flex;
       justify-content: space-between;
@@ -371,7 +365,6 @@
       border-color: rgba(52, 211, 153, 0.3);
     }
 
-    /* Красная плашка изменений дня */
     .changes-banner {
       display: flex;
       align-items: center;
@@ -386,7 +379,6 @@
       font-weight: 700;
     }
 
-    /* Список пар */
     .lessons { display: flex; flex-direction: column; gap: 10px; }
 
     .card {
@@ -498,7 +490,6 @@
       font-size: 0.78rem;
     }
 
-    /* Обед */
     .lunch-divider {
       display: flex;
       align-items: center;
@@ -512,7 +503,6 @@
       font-weight: 700;
     }
 
-    /* Футер */
     footer {
       margin-top: 22px;
       text-align: center;
@@ -522,7 +512,6 @@
     }
     footer a { color: var(--accent); text-decoration: none; }
 
-    /* Модалка звонков */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -657,7 +646,6 @@
     <footer id="footer">Синхронизация с НовГУ...</footer>
   </div>
 
-  <!-- Шторка расписания звонков -->
   <div class="modal-backdrop" id="bellsModal">
     <div class="modal">
       <div class="modal-head">
@@ -670,8 +658,8 @@
         </thead>
         <tbody id="bellsBody">
           <tr data-pair="1"><td>1 пара</td><td>08:30–09:15</td><td>10 мин</td><td>09:25–10:10</td></tr>
-          <tr data-pair="2"><td>2 пара</td><td>10:20–11:05</td><td>10 мин</td><td>11:15–12:00</td></tr>
-          <tr class="lunch-row" data-pair="lunch"><td colspan="4">🍽 Обед: 12:00 – 12:45 (45 мин)</td></tr>
+          <tr data-pair="2"><td>2 пара</td><td>10:20–11:05</td><td>10 мин</td><td>11:15–11:40</td></tr>
+          <tr class="lunch-row" data-pair="lunch"><td colspan="4">🍽 Обед: 11:40 – 12:45 (1 ч 05 мин)</td></tr>
           <tr data-pair="3"><td>3 пара</td><td>12:45–13:30</td><td>10 мин</td><td>13:40–14:25</td></tr>
           <tr data-pair="4"><td>4 пара</td><td>14:35–15:20</td><td>10 мин</td><td>15:30–16:15</td></tr>
         </tbody>
@@ -682,7 +670,7 @@
 <script>
 const PAIRS_TIME = {
   1: { start: '08:30', end: '10:10' },
-  2: { start: '10:20', end: '12:00' },
+  2: { start: '10:20', end: '11:40' },
   3: { start: '12:45', end: '14:25' },
   4: { start: '14:35', end: '16:15' }
 };
@@ -695,8 +683,8 @@ const TIMELINE = [
 
   { start: 620, end: 665, type: 'pair',  pair: 2, label: '2 пара • 1-я половина', nextLabel: 'Перерыв 10 мин' },
   { start: 665, end: 675, type: 'break', pair: 2, label: 'Перерыв (10 мин)', nextLabel: '2 пара • 2-я половина' },
-  { start: 675, end: 720, type: 'pair',  pair: 2, label: '2 пара • 2-я половина', nextLabel: 'Обед (12:00–12:45)' },
-  { start: 720, end: 765, type: 'break', pair: 0, label: 'Обед', nextPair: 3, isLunch: true },
+  { start: 675, end: 700, type: 'pair',  pair: 2, label: '2 пара • 2-я половина', nextLabel: 'Обед (11:40–12:45)' },
+  { start: 700, end: 765, type: 'break', pair: 0, label: 'Обед', nextPair: 3, isLunch: true },
 
   { start: 765, end: 810, type: 'pair',  pair: 3, label: '3 пара • 1-я половина', nextLabel: 'Перерыв 10 мин' },
   { start: 810, end: 820, type: 'break', pair: 3, label: 'Перерыв (10 мин)', nextLabel: '3 пара • 2-я половина' },
@@ -904,7 +892,7 @@ function renderSchedule() {
     if (item.pair === 3) {
       const lunch = document.createElement('div');
       lunch.className = 'lunch-divider';
-      lunch.innerHTML = '<span>🍽 Обеденный перерыв</span><span>12:00 – 12:45</span>';
+      lunch.innerHTML = '<span>🍽 Обеденный перерыв</span><span>11:40 – 12:45</span>';
       list.appendChild(lunch);
     }
 
@@ -1061,7 +1049,7 @@ function updateLive() {
       caption.textContent = 'до перерыва';
     } else {
       titleEl.textContent = activeBlock.isLunch ? 'Обеденный перерыв' : activeBlock.label;
-      subEl.textContent = activeBlock.isLunch ? '12:00 – 12:45' : 'Время размяться';
+      subEl.textContent = activeBlock.isLunch ? '11:40 – 12:45' : 'Время размяться';
       caption.textContent = 'осталось';
     }
 
