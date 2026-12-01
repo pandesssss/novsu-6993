@@ -1,10 +1,11 @@
 {
-  "updated_at": "01.12.2026 22:45",
+  "updated_at": "01.12.2026 22:50",
   "week_anchor": {
     "date": "2026-12-01",
     "type": "upper",
     "source": "site"
   },
   "changes": {},
-  "week_overrides": {}
+  "week_overrides": {},
+  "processed_dates": []
 }
