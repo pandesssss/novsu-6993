@@ -23,14 +23,17 @@ MONTHS_RU = {
     "сентябр": 9, "октябр": 10, "ноябр": 11, "декабр": 12
 }
 
+FOLDER_MONTHS = (
+    "сентябр", "октябр", "ноябр", "декабр",
+    "январ", "феврал", "март", "апрел", "май", "мая", "июн"
+)
+
 
 def extract_date(text: str, default_year: int):
-    """Вытаскивает дату из строки вида 02.10.2026, 2.10.26 или '2 октября'."""
     if not text:
         return None
     s = unquote(text).lower()
 
-    # Формат ДД.ММ.ГГГГ или Д.М.ГГ
     m = re.search(r"(?<!\d)(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{2,4})(?!\d)", s)
     if m:
         day, month, year = int(m.group(1)), int(m.group(2)), int(m.group(3))
@@ -39,7 +42,6 @@ def extract_date(text: str, default_year: int):
         if 1 <= month <= 12 and 1 <= day <= 31:
             return f"{year:04d}-{month:02d}-{day:02d}"
 
-    # Формат "02 декабря" / "2 октября 2026"
     m2 = re.search(r"(?<!\d)(\d{1,2})\s+([а-яё]+)(?:\s+(\d{4}))?", s)
     if m2:
         day = int(m2.group(1))
@@ -52,6 +54,33 @@ def extract_date(text: str, default_year: int):
                 break
 
     return None
+
+
+def find_month_folders(html: str, base_url: str):
+    """Ищет ссылки на папки месяцев ('Сентябрь', 'Октябрь', 'Ноябрь' и т.д.)."""
+    soup = BeautifulSoup(html, "html.parser")
+    folders = []
+    seen = {base_url}
+
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        text = a.get_text(" ", strip=True)
+        low_text = text.lower()
+        low_href = href.lower()
+
+        if not href or href.startswith("#") or href.startswith("javascript:"):
+            continue
+        if any(ext in low_href for ext in [".docx", ".doc", ".xls", ".xlsx", ".pdf", "/file/"]):
+            continue
+
+        # Текст ссылки содержит название месяца (например "Октябрь", "Октябрь 2026") и не является конкретной датой
+        if any(m in low_text for m in FOLDER_MONTHS) and not re.search(r"\d{1,2}\.\d{1,2}", low_text):
+            full_url = urljoin(base_url, href)
+            if full_url not in seen and "novsu.ru" in full_url:
+                seen.add(full_url)
+                folders.append((text, full_url))
+
+    return folders
 
 
 def find_candidate_links(html: str, base_url: str, default_year: int):
@@ -72,7 +101,6 @@ def find_candidate_links(html: str, base_url: str, default_year: int):
         low_href = href.lower()
         low_text = text.lower()
 
-        # Пропускаем явно не-word файлы (расписания в xls/pdf/картинки)
         if any(ext in low_href or ext in low_text for ext in [".xls", ".xlsx", ".pdf", ".jpg", ".png", ".zip"]):
             continue
 
@@ -87,7 +115,6 @@ def find_candidate_links(html: str, base_url: str, default_year: int):
 
 
 def parse_docx(content: bytes, default_year: int):
-    # Проверяем, что это настоящий .docx (ZIP-архив)
     if not content[:2] == b"PK":
         return None, None, None
 
@@ -112,7 +139,6 @@ def parse_docx(content: bytes, default_year: int):
                 continue
 
             group_cell = cells[0]
-            # Ищем 6993 в любом виде: "6993", "6993 Веб", "6991+6993", "6993+92"
             if TARGET_GROUP not in group_cell:
                 continue
 
@@ -157,11 +183,29 @@ def main():
     resp = requests.get(PAGE_URL, headers=HEADERS, timeout=25)
     resp.raise_for_status()
 
-    candidates = find_candidate_links(resp.text, PAGE_URL, default_year)
-    print(f"Найдено ссылок-кандидатов на странице: {len(candidates)}")
+    # Собираем ссылки с главной страницы + со всех найденных папок месяцев
+    all_candidates = find_candidate_links(resp.text, PAGE_URL, default_year)
+    seen_candidate_urls = {u for _, u, _ in all_candidates}
+
+    folders = find_month_folders(resp.text, PAGE_URL)
+    print(f"Найдено папок месяцев: {len(folders)} -> {[name for name, _ in folders]}")
+
+    for folder_name, folder_url in folders:
+        try:
+            fr = requests.get(folder_url, headers=HEADERS, timeout=25)
+            fr.raise_for_status()
+            sub_candidates = find_candidate_links(fr.text, folder_url, default_year)
+            for item in sub_candidates:
+                if item[1] not in seen_candidate_urls:
+                    seen_candidate_urls.add(item[1])
+                    all_candidates.append(item)
+        except Exception as e:
+            print(f"Ошибка при открытии папки '{folder_name}' ({folder_url}): {e}")
+
+    print(f"Всего найдено ссылок-кандидатов: {len(all_candidates)}")
 
     downloaded = 0
-    for link_date, url, link_text in candidates:
+    for link_date, url, link_text in all_candidates:
         if link_date and link_date < START_DATE:
             continue
         if link_date and link_date in processed and link_date < recent_cutoff:
@@ -176,7 +220,7 @@ def main():
 
             day_changes, week_type, doc_date = parse_docx(r.content, default_year)
             if day_changes is None:
-                continue  # это не .docx файл
+                continue
 
             final_date = link_date or cd_date or doc_date
             if not final_date or final_date < START_DATE:
