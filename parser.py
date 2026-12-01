@@ -9,7 +9,7 @@ import requests
 from bs4 import BeautifulSoup
 from docx import Document
 
-PAGE_URL = "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=2494286"
+PAGE_URL = "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473211"
 TARGET_GROUP = "6993"
 START_DATE = "2026-09-01"
 HEADERS = {
