@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -10,6 +11,7 @@ from docx import Document
 
 PAGE_URL = "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=2494286"
 TARGET_GROUP = "6993"
+START_DATE = "2026-09-01"
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
@@ -43,9 +45,10 @@ def find_docx_links(html: str, base_url: str):
 
         day, month, year = m.groups()
         date_key = f"{year}-{month}-{day}"
-        found[date_key] = urljoin(base_url, href)
+        if date_key >= START_DATE:
+            found[date_key] = urljoin(base_url, href)
 
-    sorted_keys = sorted(found.keys(), reverse=True)[:30]
+    sorted_keys = sorted(found.keys(), reverse=True)
     return [(k, found[k]) for k in sorted_keys]
 
 
@@ -86,11 +89,27 @@ def parse_docx(content: bytes):
     return group_changes, week_type
 
 
+def load_existing():
+    if os.path.exists("changes.json"):
+        try:
+            with open("changes.json", "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return {}
+
+
 def main():
     msk = timezone(timedelta(hours=3))
     now_dt = datetime.now(msk)
     now_str = now_dt.strftime("%d.%m.%Y %H:%M")
     today_key = now_dt.strftime("%Y-%m-%d")
+    recent_cutoff = (now_dt - timedelta(days=7)).strftime("%Y-%m-%d")
+
+    existing = load_existing()
+    changes = existing.get("changes", {})
+    week_overrides = existing.get("week_overrides", {})
+    processed = set(existing.get("processed_dates", []))
 
     resp = requests.get(PAGE_URL, headers=HEADERS, timeout=25)
     resp.raise_for_status()
@@ -98,16 +117,24 @@ def main():
     page_week = detect_week_from_html(resp.text)
     links = find_docx_links(resp.text, PAGE_URL)
 
-    changes = {}
-    week_overrides = {}
-
+    downloaded = 0
     for date_key, url in links:
+        # Старые уже разобранные файлы не качаем повторно; свежие (последние 7 дней и будущие) всегда обновляем
+        if date_key in processed and date_key < recent_cutoff:
+            continue
+
         try:
             r = requests.get(url, headers=HEADERS, timeout=25)
             r.raise_for_status()
             day_changes, week_type = parse_docx(r.content)
+            downloaded += 1
+            processed.add(date_key)
+
             if day_changes:
                 changes[date_key] = day_changes
+            elif date_key in changes:
+                del changes[date_key]
+
             if week_type:
                 week_overrides[date_key] = week_type
         except Exception as e:
@@ -132,13 +159,17 @@ def main():
         "updated_at": now_str,
         "week_anchor": week_anchor,
         "changes": changes,
-        "week_overrides": week_overrides
+        "week_overrides": week_overrides,
+        "processed_dates": sorted(processed)
     }
 
     with open("changes.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"Готово! Файлов: {len(links)}, дней с заменами: {len(changes)}, неделя: {week_anchor}")
+    print(
+        f"Готово! Всего ссылок с {START_DATE}: {len(links)}, "
+        f"скачано сейчас: {downloaded}, дней с заменами для {TARGET_GROUP}: {len(changes)}"
+    )
 
 
 if __name__ == "__main__":
