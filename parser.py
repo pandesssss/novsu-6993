@@ -17,7 +17,6 @@ HEADERS = {
 
 
 def detect_week_from_html(html: str):
-    """Ищет упоминание текущей (верхней/нижней) недели прямо на странице НовГУ."""
     text = BeautifulSoup(html, "html.parser").get_text(" ", strip=True).lower()
     m = re.search(r"(верхн\w*|нижн\w*)\s+недел", text)
     if m:
@@ -46,14 +45,13 @@ def find_docx_links(html: str, base_url: str):
         date_key = f"{year}-{month}-{day}"
         found[date_key] = urljoin(base_url, href)
 
-    sorted_keys = sorted(found.keys(), reverse=True)[:12]
+    sorted_keys = sorted(found.keys(), reverse=True)[:30]
     return [(k, found[k]) for k in sorted_keys]
 
 
 def parse_docx(content: bytes):
     doc = Document(io.BytesIO(content))
 
-    # Читаем верхнюю/нижнюю неделю из текста документа
     full_header = " ".join(p.text for p in doc.paragraphs).lower()
     week_type = None
     if "нижн" in full_header:
@@ -115,7 +113,6 @@ def main():
         except Exception as e:
             print(f"Ошибка при обработке {date_key} ({url}): {e}")
 
-    # Выбираем самую свежую точку опоры для расчёта верхней/нижней недели
     week_anchor = None
     if week_overrides:
         latest_date = sorted(week_overrides.keys(), reverse=True)[0]
