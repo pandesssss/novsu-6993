@@ -2,282 +2,637 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Расписание 6993 — НовГУ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#090b10" />
+  <title>6993 Веб — Расписание НовГУ</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --card: #181b24;
-      --card-2: #202432;
-      --border: #2a2f40;
-      --text: #eef1f7;
-      --muted: #8f98b0;
-      --accent: #5b8cff;
-      --green: #3ddc97;
-      --amber: #f5b942;
-      --red: #ff5c6c;
+      --bg: #090b10;
+      --surface: #12151f;
+      --surface-2: #191d2b;
+      --surface-3: #222738;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5fa;
+      --muted: #8b94ab;
+      --accent: #638dff;
+      --accent-soft: rgba(99, 141, 255, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #fb7185;
+      --red-soft: rgba(251, 113, 133, 0.14);
+      --glow: rgba(99, 141, 255, 0.18);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.45;
-      padding: 16px;
-      max-width: 680px;
-      margin: 0 auto;
+      min-height: 100vh;
+      line-height: 1.4;
+      overflow-x: hidden;
     }
-    header {
+
+    /* Фоновое свечение сверху */
+    .ambient {
+      position: fixed;
+      inset: -120px 0 auto 0;
+      height: 320px;
+      background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      transition: background 0.6s ease;
+    }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    }
+
+    /* Шапка */
+    .topbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       gap: 10px;
-      flex-wrap: wrap;
     }
-    h1 { font-size: 1.25rem; font-weight: 700; }
-    .badge {
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .week-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .week-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.76rem;
+    }
+
+    .icon-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.82rem;
       font-weight: 600;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
+      cursor: pointer;
+      transition: transform .12s, border-color .15s, background .15s;
     }
-    .badge.accent { color: var(--accent); border-color: rgba(91,140,255,.35); }
-    .badge.amber { color: var(--amber); border-color: rgba(245,185,66,.35); background: rgba(245,185,66,.08); }
-    .badge.red { color: var(--red); border-color: rgba(255,92,108,.35); background: rgba(255,92,108,.1); }
-    .badge.green { color: var(--green); border-color: rgba(61,220,151,.35); background: rgba(61,220,151,.08); }
+    .icon-btn:active { transform: scale(0.96); }
+    .icon-btn:hover { border-color: rgba(255,255,255,0.2); background: var(--surface-2); }
 
-    .live-card {
-      background: linear-gradient(145deg, #1b2133, #151926);
+    /* Главная карточка LIVE */
+    .hero {
+      background: linear-gradient(160deg, rgba(28, 34, 52, 0.92), rgba(16, 19, 30, 0.96));
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(16px);
     }
-    .live-top {
+    .hero-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
       gap: 8px;
     }
-    .live-status { font-size: 0.9rem; color: var(--muted); font-weight: 600; }
-    .live-clock { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .live-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 4px; }
-    .live-sub { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
-    .timer-row {
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: var(--surface-3);
+      color: var(--muted);
+    }
+    .status-chip.live { background: var(--green-soft); color: var(--green); }
+    .status-chip.break { background: var(--amber-soft); color: var(--amber); }
+    .status-chip.idle { background: var(--accent-soft); color: var(--accent); }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .status-chip.live .dot,
+    .status-chip.break .dot {
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
+    .clock {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-main {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 6px;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 14px;
     }
-    .timer-val {
-      font-size: 1.5rem;
+    .hero-info { min-width: 0; }
+    .hero-title {
+      font-size: 1.2rem;
       font-weight: 800;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+      word-wrap: break-word;
+    }
+    .hero-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .hero-timer {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .timer-digits {
+      font-size: 1.65rem;
+      font-weight: 800;
+      line-height: 1;
       font-variant-numeric: tabular-nums;
       color: var(--green);
     }
-    .timer-val.break { color: var(--amber); }
-    .progress-bg {
+    .timer-digits.break { color: var(--amber); }
+    .timer-digits.idle { color: var(--text); font-size: 1.25rem; }
+    .timer-caption {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .progress-track {
       height: 6px;
-      background: rgba(255,255,255,.08);
+      background: rgba(255, 255, 255, 0.08);
       border-radius: 99px;
       overflow: hidden;
+      margin-bottom: 10px;
     }
-    .progress-fill {
+    .progress-bar {
       height: 100%;
-      background: var(--green);
       width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #10b981, #34d399);
       transition: width 0.5s linear;
     }
-    .progress-fill.break { background: var(--amber); }
+    .progress-bar.break {
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    }
 
-    .controls {
+    .hero-next {
       display: flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    .day-tabs {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-bottom: 14px;
-    }
-    button {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: .15s;
-    }
-    button:hover { border-color: var(--accent); }
-    button.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .day-btn { padding: 8px 4px; text-align: center; }
+    .hero-next strong { color: var(--text); font-weight: 600; }
 
-    .date-bar {
+    /* Навигация по датам */
+    .nav-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
       color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
     }
 
-    .lesson-list { display: flex; flex-direction: column; gap: 10px; }
-    .lesson {
-      background: var(--card);
+    .week-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .arrow-btn:active { transform: scale(0.93); }
+
+    /* Полоса дней недели */
+    .days-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .day-pill {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 9px 4px;
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
-      display: grid;
-      grid-template-columns: 62px 1fr;
-      gap: 12px;
-      position: relative;
+      color: var(--muted);
+      cursor: pointer;
+      transition: .15s;
     }
-    .lesson.current {
-      border-color: var(--green);
-      box-shadow: 0 0 0 1px rgba(61,220,151,.25);
+    .day-pill .d-name { font-size: 0.72rem; font-weight: 600; text-transform: uppercase; }
+    .day-pill .d-num { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+    .day-pill.today { border-color: rgba(99, 141, 255, 0.45); }
+    .day-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 6px 18px rgba(99, 141, 255, 0.35);
     }
-    .lesson.changed { border-color: var(--amber); }
-    .lesson.cancelled { border-color: rgba(255,92,108,.45); opacity: 0.72; }
-    .lesson.empty { opacity: 0.45; }
+    .day-pill.active .d-num { color: #fff; }
+    .change-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--amber);
+      margin-top: 2px;
+    }
+    .day-pill.active .change-dot { background: #fff; }
 
-    .time-col {
+    /* Заголовок выбранного дня */
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding: 0 2px;
+    }
+    .day-title { font-size: 1rem; font-weight: 700; }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag.amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(251,191,36,0.3); }
+    .tag.red { background: var(--red-soft); color: var(--red); border-color: rgba(251,113,133,0.3); }
+    .tag.green { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.3); }
+
+    /* Список пар */
+    .lessons { display: flex; flex-direction: column; gap: 10px; }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 14px 16px;
+      display: grid;
+      grid-template-columns: 54px 1fr;
+      gap: 14px;
+      overflow: hidden;
+      transition: transform .15s;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--surface-3);
+    }
+    .card.normal::before { background: var(--accent); }
+    .card.current {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.09), var(--surface));
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .card.current::before { background: var(--green); }
+    .card.changed {
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), var(--surface));
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+    .card.changed::before { background: var(--amber); }
+    .card.cancelled {
+      opacity: 0.62;
+      border-color: rgba(251, 113, 133, 0.25);
+    }
+    .card.cancelled::before { background: var(--red); }
+
+    .card.empty {
+      padding: 9px 14px 9px 16px;
+      background: rgba(18, 21, 31, 0.45);
+      border-style: dashed;
+      opacity: 0.55;
+    }
+    .card.empty::before { display: none; }
+
+    .time-box {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      border-right: 1px solid var(--border);
-      padding-right: 10px;
       font-variant-numeric: tabular-nums;
     }
-    .pair-num { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
-    .pair-time { font-size: 0.86rem; font-weight: 700; }
-    .pair-end { font-size: 0.78rem; color: var(--muted); }
-
-    .lesson-body { display: flex; flex-direction: column; gap: 4px; }
-    .lesson-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .subject { font-weight: 700; font-size: 0.96rem; }
-    .subject.strike { text-decoration: line-through; color: var(--muted); font-weight: 500; font-size: 0.85rem; }
-    .meta { font-size: 0.84rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; }
-    .room {
-      color: var(--text);
-      background: var(--card-2);
-      padding: 1px 7px;
-      border-radius: 6px;
-      font-weight: 600;
+    .pair-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 2px;
     }
+    .t-start { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+    .t-end { font-size: 0.78rem; color: var(--muted); }
 
-    .lunch-bar {
-      background: rgba(245,185,66,.08);
-      border: 1px dashed rgba(245,185,66,.35);
-      color: var(--amber);
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .card-top {
       display: flex;
       justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .subj {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .subj-old {
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface-3);
+      color: var(--text);
+      padding: 2px 8px;
+      border-radius: 7px;
+      font-weight: 700;
+      font-size: 0.78rem;
     }
 
-    details {
-      margin-top: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
+    /* Обед */
+    .lunch-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
       border-radius: 14px;
-      padding: 12px 14px;
+      background: rgba(251, 191, 36, 0.07);
+      border: 1px dashed rgba(251, 191, 36, 0.28);
+      color: var(--amber);
+      font-size: 0.82rem;
+      font-weight: 700;
     }
-    summary { cursor: pointer; font-weight: 700; font-size: 0.92rem; }
-    table {
+
+    /* Футер */
+    footer {
+      margin-top: 22px;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    /* Модалка звонков */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 18px;
+      animation: slideUp .2s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { font-size: 1.05rem; font-weight: 800; }
+    .close-btn {
+      background: var(--surface-3);
+      border: none;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .bells-table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
     }
-    th, td {
-      padding: 7px 6px;
+    .bells-table th, .bells-table td {
+      padding: 9px 6px;
       border-bottom: 1px solid var(--border);
       text-align: left;
     }
-    th { color: var(--muted); font-weight: 600; }
-    footer {
-      margin-top: 16px;
-      text-align: center;
-      font-size: 0.78rem;
-      color: var(--muted);
+    .bells-table th { color: var(--muted); font-weight: 600; font-size: 0.74rem; }
+    .bells-table tr.lunch-row td {
+      color: var(--amber);
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.06);
+    }
+    .bells-table tr.active-row td {
+      color: var(--green);
+      font-weight: 700;
     }
   </style>
 </head>
 <body>
+  <div class="ambient" id="ambient"></div>
 
-  <header>
-    <h1>Группа 6993 Веб</h1>
-    <div id="weekBadge" class="badge accent">Загрузка...</div>
-  </header>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>6993 Веб</h1>
+        <div class="week-meta">
+          <span class="week-pill" id="weekPill">Определяю неделю...</span>
+          <span id="weekSource" style="font-size:0.72rem;"></span>
+        </div>
+      </div>
+      <button class="icon-btn" id="openBells">🔔 Звонки</button>
+    </header>
 
-  <section class="live-card">
-    <div class="live-top">
-      <div id="liveStatus" class="live-status">Статус дня</div>
-      <div id="liveClock" class="live-clock">--:--:-- МСК</div>
+    <section class="hero">
+      <div class="hero-top">
+        <div class="status-chip idle" id="statusChip">
+          <span class="dot"></span>
+          <span id="statusText">Загрузка</span>
+        </div>
+        <div class="clock" id="clock">--:--:-- МСК</div>
+      </div>
+
+      <div class="hero-main">
+        <div class="hero-info">
+          <div class="hero-title" id="heroTitle">—</div>
+          <div class="hero-sub" id="heroSub">—</div>
+        </div>
+        <div class="hero-timer">
+          <div class="timer-digits idle" id="timerDigits">--:--</div>
+          <div class="timer-caption" id="timerCaption"></div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="hero-next" id="heroNext">
+        <span>Дальше:</span> <strong>—</strong>
+      </div>
+    </section>
+
+    <div class="nav-row">
+      <div class="segmented">
+        <button class="seg-btn active" id="btnToday">Сегодня</button>
+        <button class="seg-btn" id="btnTomorrow">Завтра</button>
+      </div>
+      <div class="week-nav">
+        <button class="arrow-btn" id="prevWeek" title="Прошлая неделя">‹</button>
+        <button class="arrow-btn" id="nextWeek" title="Следующая неделя">›</button>
+      </div>
     </div>
-    <div id="liveTitle" class="live-title">—</div>
-    <div id="liveSub" class="live-sub">—</div>
-    <div class="timer-row">
-      <span id="timerLabel" style="font-size:0.82rem;color:var(--muted)">До звонка</span>
-      <span id="timerVal" class="timer-val">--:--</span>
-    </div>
-    <div class="progress-bg"><div id="progressFill" class="progress-fill"></div></div>
-  </section>
 
-  <div class="controls">
-    <button id="btnToday" class="active">Сегодня</button>
-    <button id="btnTomorrow">Завтра</button>
-    <button id="btnToggleWeek" style="margin-left:auto;">Сменить неделю</button>
+    <div class="days-strip" id="daysStrip"></div>
+
+    <div class="day-header">
+      <div class="day-title" id="dayTitle"></div>
+      <div id="dayBadge"></div>
+    </div>
+
+    <main class="lessons" id="lessons"></main>
+
+    <footer id="footer">Синхронизация с НовГУ...</footer>
   </div>
 
-  <div class="day-tabs" id="dayTabs"></div>
-
-  <div class="date-bar">
-    <span id="selectedDateLabel"></span>
-    <span id="changesBadge"></span>
+  <!-- Шторка расписания звонков -->
+  <div class="modal-backdrop" id="bellsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Расписание звонков</h2>
+        <button class="close-btn" id="closeBells">✕</button>
+      </div>
+      <table class="bells-table">
+        <thead>
+          <tr><th>Пара</th><th>1-я пол.</th><th>Перерыв</th><th>2-я пол.</th></tr>
+        </thead>
+        <tbody id="bellsBody">
+          <tr data-pair="1"><td>1 пара</td><td>08:30–09:15</td><td>10 мин</td><td>09:25–10:10</td></tr>
+          <tr data-pair="2"><td>2 пара</td><td>10:20–11:05</td><td>5 мин</td><td>11:10–11:40</td></tr>
+          <tr class="lunch-row" data-pair="lunch"><td colspan="4">🍽 Обед: 11:40 – 12:45 (1 ч 05 мин)</td></tr>
+          <tr data-pair="3"><td>3 пара</td><td>12:45–13:30</td><td>10 мин</td><td>13:40–14:25</td></tr>
+          <tr data-pair="4"><td>4 пара</td><td>14:35–15:20</td><td>10 мин</td><td>15:30–16:15</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
-
-  <main class="lesson-list" id="lessonList"></main>
-
-  <details>
-    <summary>Расписание звонков</summary>
-    <table>
-      <thead>
-        <tr><th>Пара</th><th>1-я пол.</th><th>Перерыв</th><th>2-я пол.</th><th>После</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>1 пара</td><td>08:30–09:15</td><td>09:15–09:25 (10м)</td><td>09:25–10:10</td><td>10:10–10:20</td></tr>
-        <tr><td>2 пара</td><td>10:20–11:05</td><td>11:05–11:10 (5м)</td><td>11:10–11:40</td><td>Обед</td></tr>
-        <tr><td colspan="5" style="color:var(--amber);font-weight:600;">Обед: 11:40 – 12:45 (1 час 05 минут)</td></tr>
-        <tr><td>3 пара</td><td>12:45–13:30</td><td>13:30–13:40 (10м)</td><td>13:40–14:25</td><td>14:25–14:35</td></tr>
-        <tr><td>4 пара</td><td>14:35–15:20</td><td>15:20–15:30 (10м)</td><td>15:30–16:15</td><td>16:15–16:25</td></tr>
-      </tbody>
-    </table>
-  </details>
-
-  <footer id="footerInfo">Замены загружаются с сайта НовГУ...</footer>
 
 <script>
-// === 1. ЗВОНКИ ===
 const PAIRS_TIME = {
   1: { start: '08:30', end: '10:10' },
   2: { start: '10:20', end: '11:40' },
@@ -285,31 +640,27 @@ const PAIRS_TIME = {
   4: { start: '14:35', end: '16:15' }
 };
 
-// Интервалы дня (в минутах от 00:00)
 const TIMELINE = [
-  { start: 510, end: 555, type: 'pair',  pair: 1, label: '1 пара • 1-я половина' },
-  { start: 555, end: 565, type: 'break', pair: 1, label: 'Перерыв внутри 1 пары (10 мин)' },
-  { start: 565, end: 610, type: 'pair',  pair: 1, label: '1 пара • 2-я половина' },
-  { start: 610, end: 620, type: 'break', pair: 0, label: 'Перемена после 1 пары (10 мин)', nextPair: 2 },
+  { start: 510, end: 555, type: 'pair',  pair: 1, label: '1 пара • 1-я половина', nextLabel: 'Перерыв 10 мин' },
+  { start: 555, end: 565, type: 'break', pair: 1, label: 'Перерыв (10 мин)', nextLabel: '1 пара • 2-я половина' },
+  { start: 565, end: 610, type: 'pair',  pair: 1, label: '1 пара • 2-я половина', nextPair: 2 },
+  { start: 610, end: 620, type: 'break', pair: 0, label: 'Перемена (10 мин)', nextPair: 2 },
 
-  { start: 620, end: 665, type: 'pair',  pair: 2, label: '2 пара • 1-я половина' },
-  { start: 665, end: 670, type: 'break', pair: 2, label: 'Перерыв внутри 2 пары (5 мин)' },
-  { start: 670, end: 700, type: 'pair',  pair: 2, label: '2 пара • 2-я половина' },
-  { start: 700, end: 765, type: 'break', pair: 0, label: 'Обед (1 час 05 мин)', nextPair: 3 },
+  { start: 620, end: 665, type: 'pair',  pair: 2, label: '2 пара • 1-я половина', nextLabel: 'Перерыв 5 мин' },
+  { start: 665, end: 670, type: 'break', pair: 2, label: 'Перерыв (5 мин)', nextLabel: '2 пара • 2-я половина' },
+  { start: 670, end: 700, type: 'pair',  pair: 2, label: '2 пара • 2-я половина', nextLabel: 'Обед (11:40–12:45)' },
+  { start: 700, end: 765, type: 'break', pair: 0, label: 'Обед', nextPair: 3, isLunch: true },
 
-  { start: 765, end: 810, type: 'pair',  pair: 3, label: '3 пара • 1-я половина' },
-  { start: 810, end: 820, type: 'break', pair: 3, label: 'Перерыв внутри 3 пары (10 мин)' },
-  { start: 820, end: 865, type: 'pair',  pair: 3, label: '3 пара • 2-я половина' },
-  { start: 865, end: 875, type: 'break', pair: 0, label: 'Перемена после 3 пары (10 мин)', nextPair: 4 },
+  { start: 765, end: 810, type: 'pair',  pair: 3, label: '3 пара • 1-я половина', nextLabel: 'Перерыв 10 мин' },
+  { start: 810, end: 820, type: 'break', pair: 3, label: 'Перерыв (10 мин)', nextLabel: '3 пара • 2-я половина' },
+  { start: 820, end: 865, type: 'pair',  pair: 3, label: '3 пара • 2-я половина', nextPair: 4 },
+  { start: 865, end: 875, type: 'break', pair: 0, label: 'Перемена (10 мин)', nextPair: 4 },
 
-  { start: 875, end: 920, type: 'pair',  pair: 4, label: '4 пара • 1-я половина' },
-  { start: 920, end: 930, type: 'break', pair: 4, label: 'Перерыв внутри 4 пары (10 мин)' },
-  { start: 930, end: 975, type: 'pair',  pair: 4, label: '4 пара • 2-я половина' },
-  { start: 975, end: 985, type: 'break', pair: 0, label: 'Перемена после 4 пары' }
+  { start: 875, end: 920, type: 'pair',  pair: 4, label: '4 пара • 1-я половина', nextLabel: 'Перерыв 10 мин' },
+  { start: 920, end: 930, type: 'break', pair: 4, label: 'Перерыв (10 мин)', nextLabel: '4 пара • 2-я половина' },
+  { start: 930, end: 975, type: 'pair',  pair: 4, label: '4 пара • 2-я половина', nextLabel: 'Конец учебного дня' }
 ];
 
-// === 2. ОСНОВНОЕ РАСПИСАНИЕ 6993 ВЕБ ===
-// Индексы дней: 1=Пн, 2=Вт, 3=Ср, 4=Чт, 5=Пт, 6=Сб
 const BASE_SCHEDULE = {
   1: {
     1: {
@@ -358,222 +709,218 @@ const BASE_SCHEDULE = {
   }
 };
 
-const DAY_NAMES = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
-const DAY_FULL  = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
+const DAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const DAYS_FULL  = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 
-// === 3. СОСТОЯНИЕ И ДАТЫ (МСК) ===
-let changesData = { updated_at: null, changes: {}, week_overrides: {} };
+// Резервная опора (02.12.2026 — нижняя), автоматически заменяется данными с сайта НовГУ
+const FALLBACK_ANCHOR = { date: '2026-12-02', type: 'lower', source: 'fallback' };
+
+let changesData = { updated_at: null, week_anchor: null, changes: {}, week_overrides: {} };
 let selectedDate = getMoscowNow();
-let manualWeekOverride = null;
 
 function getMoscowNow() {
   const now = new Date();
-  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
-  return new Date(utc + 3 * 3600000); // UTC+3
+  return new Date(now.getTime() + (now.getTimezoneOffset() + 180) * 60000);
 }
 
-function formatDateKey(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function mondayUTC(y, m, day) {
+  const dt = new Date(Date.UTC(y, m - 1, day));
+  const dow = dt.getUTCDay();
+  dt.setUTCDate(dt.getUTCDate() + (dow === 0 ? -6 : 1 - dow));
+  return dt.getTime();
 }
 
 function getWeekType(d) {
-  const key = formatDateKey(d);
-  if (manualWeekOverride) return manualWeekOverride;
+  const key = dateKey(d);
   if (changesData.week_overrides && changesData.week_overrides[key]) {
     return changesData.week_overrides[key];
   }
-  // Опора: 30.11.2026 — понедельник нижней недели (02.12.2026 = нижняя)
-  const ref = Date.UTC(2026, 10, 30);
-  const cur = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
-  const diffWeeks = Math.floor((cur - ref) / 86400000 / 7);
-  return Math.abs(diffWeeks) % 2 === 0 ? 'lower' : 'upper';
+  const anchor = changesData.week_anchor || FALLBACK_ANCHOR;
+  const [ay, am, ad] = anchor.date.split('-').map(Number);
+  const diffWeeks = Math.round((mondayUTC(d.getFullYear(), d.getMonth() + 1, d.getDate()) - mondayUTC(ay, am, ad)) / (7 * 86400000));
+  return Math.abs(diffWeeks) % 2 === 0
+    ? anchor.type
+    : (anchor.type === 'upper' ? 'lower' : 'upper');
 }
 
-function getLessonsForDate(d) {
+function getLessons(d) {
   const dow = d.getDay();
   if (dow === 0) return [];
-  const weekType = getWeekType(d);
-  const dateKey = formatDateKey(d);
+  const wt = getWeekType(d);
+  const key = dateKey(d);
   const dayBase = BASE_SCHEDULE[dow] || {};
-  const dayChanges = (changesData.changes && changesData.changes[dateKey]) || {};
+  const dayCh = (changesData.changes && changesData.changes[key]) || {};
 
-  const result = [];
+  const arr = [];
   for (let p = 1; p <= 4; p++) {
     const slot = dayBase[p];
-    let base = null;
-    if (slot) base = slot.both || slot[weekType] || null;
-
-    const ch = dayChanges[String(p)];
+    const base = slot ? (slot.both || slot[wt] || null) : null;
+    const ch = dayCh[String(p)];
     if (ch) {
-      const isCancelled = /не будет|отмен/i.test(ch.change);
-      result.push({
-        pair: p,
-        base,
-        change: ch,
-        status: isCancelled ? 'cancelled' : 'changed'
-      });
+      const cancelled = /не будет|отмен/i.test(ch.change);
+      arr.push({ pair: p, base, change: ch, status: cancelled ? 'cancelled' : 'changed' });
     } else {
-      result.push({ pair: p, base, change: null, status: base ? 'normal' : 'empty' });
+      arr.push({ pair: p, base, change: null, status: base ? 'normal' : 'empty' });
     }
   }
-  return result;
+  return arr;
 }
 
-// === 4. ОТРИСОВКА ===
-function renderDayTabs() {
-  const wrap = document.getElementById('dayTabs');
+function renderDaysStrip() {
+  const wrap = document.getElementById('daysStrip');
   wrap.innerHTML = '';
-  const curDow = selectedDate.getDay();
-  // Понедельник текущей выбранной недели
-  const mondayOffset = curDow === 0 ? -6 : 1 - curDow;
+  const todayStr = dateKey(getMoscowNow());
+  const selStr = dateKey(selectedDate);
+
+  const dow = selectedDate.getDay();
   const monday = new Date(selectedDate);
-  monday.setDate(selectedDate.getDate() + mondayOffset);
+  monday.setDate(selectedDate.getDate() + (dow === 0 ? -6 : 1 - dow));
 
   for (let i = 0; i < 6; i++) {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
+    const k = dateKey(d);
+    const hasCh = changesData.changes && changesData.changes[k] && Object.keys(changesData.changes[k]).length > 0;
+
     const btn = document.createElement('button');
-    btn.className = 'day-btn' + (formatDateKey(d) === formatDateKey(selectedDate) ? ' active' : '');
-    btn.innerHTML = `${DAY_NAMES[i + 1]}<div style="font-size:0.7rem;opacity:.75">${d.getDate()}.${String(d.getMonth()+1).padStart(2,'0')}</div>`;
+    btn.className = 'day-pill' + (k === selStr ? ' active' : '') + (k === todayStr ? ' today' : '');
+    btn.innerHTML = `
+      <span class="d-name">${DAYS_SHORT[i + 1]}</span>
+      <span class="d-num">${d.getDate()}</span>
+      ${hasCh ? '<span class="change-dot"></span>' : ''}
+    `;
     btn.onclick = () => {
       selectedDate = d;
-      manualWeekOverride = null;
-      updateQuickButtons();
+      syncQuickBtns();
       renderAll();
     };
     wrap.appendChild(btn);
   }
 }
 
-function updateQuickButtons() {
-  const todayKey = formatDateKey(getMoscowNow());
+function syncQuickBtns() {
+  const today = dateKey(getMoscowNow());
   const tom = getMoscowNow(); tom.setDate(tom.getDate() + 1);
-  const tomKey = formatDateKey(tom);
-  const selKey = formatDateKey(selectedDate);
-  document.getElementById('btnToday').classList.toggle('active', selKey === todayKey);
-  document.getElementById('btnTomorrow').classList.toggle('active', selKey === tomKey);
+  const sel = dateKey(selectedDate);
+  document.getElementById('btnToday').classList.toggle('active', sel === today);
+  document.getElementById('btnTomorrow').classList.toggle('active', sel === dateKey(tom));
 }
 
 function renderSchedule() {
   const wt = getWeekType(selectedDate);
-  document.getElementById('weekBadge').textContent = wt === 'upper' ? 'Верхняя неделя' : 'Нижняя неделя';
+  document.getElementById('weekPill').textContent = wt === 'upper' ? '▲ Верхняя неделя' : '▼ Нижняя неделя';
+
+  const anchor = changesData.week_anchor;
+  document.getElementById('weekSource').textContent = anchor ? '• с сайта НовГУ' : '';
 
   const dow = selectedDate.getDay();
-  const dateStr = selectedDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
-  document.getElementById('selectedDateLabel').textContent = `${DAY_FULL[dow]}, ${dateStr}`;
+  const niceDate = selectedDate.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  document.getElementById('dayTitle').textContent = `${DAYS_FULL[dow]}, ${niceDate}`;
 
-  const dateKey = formatDateKey(selectedDate);
-  const hasChanges = changesData.changes && changesData.changes[dateKey] && Object.keys(changesData.changes[dateKey]).length > 0;
-  document.getElementById('changesBadge').innerHTML = hasChanges
-    ? '<span class="badge amber">Есть замены</span>'
-    : '<span class="badge">По расписанию</span>';
+  const key = dateKey(selectedDate);
+  const hasCh = changesData.changes && changesData.changes[key] && Object.keys(changesData.changes[key]).length > 0;
+  document.getElementById('dayBadge').innerHTML = hasCh
+    ? '<span class="tag amber">Есть замены</span>'
+    : '<span class="tag">Без замен</span>';
 
-  const list = document.getElementById('lessonList');
+  const list = document.getElementById('lessons');
   list.innerHTML = '';
 
   if (dow === 0) {
-    list.innerHTML = '<div class="lesson empty"><div class="time-col">—</div><div class="lesson-body"><div class="subject">Воскресенье — выходной</div></div></div>';
+    list.innerHTML = `<div class="card empty"><div class="time-box"><span class="t-start">Вых</span></div><div class="card-body"><div class="subj" style="color:var(--muted)">Воскресенье — пар нет</div></div></div>`;
     return;
   }
 
   const now = getMoscowNow();
-  const isToday = formatDateKey(now) === dateKey;
+  const isToday = dateKey(now) === key;
   const curMin = now.getHours() * 60 + now.getMinutes();
   const activeBlock = isToday ? TIMELINE.find(t => curMin >= t.start && curMin < t.end) : null;
 
-  const lessons = getLessonsForDate(selectedDate);
+  const lessons = getLessons(selectedDate);
 
   lessons.forEach(item => {
     if (item.pair === 3) {
       const lunch = document.createElement('div');
-      lunch.className = 'lunch-bar';
-      lunch.innerHTML = '<span>Обед</span><span>11:40 – 12:45</span>';
+      lunch.className = 'lunch-divider';
+      lunch.innerHTML = '<span>🍽 Обеденный перерыв</span><span>11:40 – 12:45</span>';
       list.appendChild(lunch);
     }
 
-    const card = document.createElement('div');
     const isCurrent = activeBlock && activeBlock.pair === item.pair && item.status !== 'empty' && item.status !== 'cancelled';
-    card.className = `lesson ${item.status}` + (isCurrent ? ' current' : '');
+    const card = document.createElement('div');
+    card.className = `card ${item.status}` + (isCurrent ? ' current' : '');
 
-    let bodyHtml = '';
+    let body = '';
     if (item.status === 'empty') {
-      bodyHtml = `<div class="subject" style="color:var(--muted)">Нет пары</div>`;
+      body = `<div class="subj" style="color:var(--muted);font-weight:500;font-size:0.88rem">Окно — нет пары</div>`;
     } else if (item.status === 'cancelled') {
-      bodyHtml = `
-        <div class="lesson-head">
-          <div class="subject strike">${item.base ? item.base.subject : (item.change.original || 'Пара')}</div>
-          <span class="badge red">Не будет</span>
+      body = `
+        <div class="card-top">
+          <div class="subj-old">${item.base ? item.base.subject : (item.change.original || 'Пара')}</div>
+          <span class="tag red">Отмена</span>
         </div>
-        <div class="meta">${item.base ? item.base.teacher : ''}</div>`;
+        ${item.base ? `<div class="meta-row">${item.base.teacher}</div>` : ''}`;
     } else if (item.status === 'changed') {
-      bodyHtml = `
-        <div class="lesson-head">
-          <div class="subject">${item.change.change}</div>
-          <span class="badge amber">Замена</span>
+      body = `
+        <div class="card-top">
+          <div class="subj">${item.change.change}</div>
+          <span class="tag amber">Замена</span>
         </div>
-        ${item.base ? `<div class="subject strike">${item.base.subject}</div>` : ''}
-        <div class="meta">
-          ${item.change.room ? `<span class="room">${item.change.room}</span>` : ''}
+        ${item.base ? `<div class="subj-old">${item.base.subject}</div>` : ''}
+        <div class="meta-row">
+          ${item.change.room ? `<span class="room-pill">📍 ${item.change.room}</span>` : ''}
         </div>`;
     } else {
-      bodyHtml = `
-        <div class="lesson-head">
-          <div class="subject">${item.base.subject}</div>
-          ${isCurrent ? '<span class="badge green">Сейчас</span>' : ''}
+      body = `
+        <div class="card-top">
+          <div class="subj">${item.base.subject}</div>
+          ${isCurrent ? '<span class="tag green">Сейчас</span>' : ''}
         </div>
-        <div class="meta">
-          <span class="room">${item.base.room}</span>
+        <div class="meta-row">
+          <span class="room-pill">📍 ${item.base.room}</span>
           <span>${item.base.teacher}</span>
         </div>`;
     }
 
     card.innerHTML = `
-      <div class="time-col">
-        <span class="pair-num">${item.pair} пара</span>
-        <span class="pair-time">${PAIRS_TIME[item.pair].start}</span>
-        <span class="pair-end">${PAIRS_TIME[item.pair].end}</span>
+      <div class="time-box">
+        <span class="pair-badge">${item.pair} пара</span>
+        <span class="t-start">${PAIRS_TIME[item.pair].start}</span>
+        <span class="t-end">${PAIRS_TIME[item.pair].end}</span>
       </div>
-      <div class="lesson-body">${bodyHtml}</div>`;
+      <div class="card-body">${body}</div>`;
     list.appendChild(card);
   });
 }
 
-// === 5. ЖИВОЙ ТАЙМЕР ===
-function updateLiveTimer() {
+function updateLive() {
   const now = getMoscowNow();
-  document.getElementById('liveClock').textContent =
-    now.toTimeString().slice(0, 8) + ' МСК';
+  document.getElementById('clock').textContent = now.toTimeString().slice(0, 8) + ' МСК';
 
-  const statusEl = document.getElementById('liveStatus');
-  const titleEl = document.getElementById('liveTitle');
-  const subEl = document.getElementById('liveSub');
-  const timerLabel = document.getElementById('timerLabel');
-  const timerVal = document.getElementById('timerVal');
-  const progress = document.getElementById('progressFill');
+  const chip = document.getElementById('statusChip');
+  const statusText = document.getElementById('statusText');
+  const titleEl = document.getElementById('heroTitle');
+  const subEl = document.getElementById('heroSub');
+  const digits = document.getElementById('timerDigits');
+  const caption = document.getElementById('timerCaption');
+  const bar = document.getElementById('progressBar');
+  const nextEl = document.getElementById('heroNext');
+  const ambient = document.getElementById('ambient');
 
-  const lessons = getLessonsForDate(now).filter(l => l.status !== 'empty' && l.status !== 'cancelled');
-  if (now.getDay() === 0 || lessons.length === 0) {
-    statusEl.textContent = 'Сегодня пар нет';
-    titleEl.textContent = 'Свободный день';
-    subEl.textContent = 'Отдыхай или проверь расписание на завтра';
-    timerLabel.textContent = '';
-    timerVal.textContent = '—';
-    progress.style.width = '0%';
-    return;
-  }
+  // Подсветка активной строки в модалке звонков
+  const minNow = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const activeBlock = TIMELINE.find(t => minNow >= t.start && minNow < t.end);
+  document.querySelectorAll('#bellsBody tr').forEach(tr => {
+    const p = tr.dataset.pair;
+    const active = activeBlock && ((activeBlock.isLunch && p === 'lunch') || String(activeBlock.pair) === p);
+    tr.classList.toggle('active-row', !!active);
+  });
 
-  const secNow = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
-  const minNow = secNow / 60;
-
-  const firstPair = lessons[0].pair;
-  const lastPair = lessons[lessons.length - 1].pair;
-  const dayStart = TIMELINE.find(t => t.pair === firstPair).start;
-  const dayEndBlocks = TIMELINE.filter(t => t.pair === lastPair);
-  const dayEnd = dayEndBlocks[dayEndBlocks.length - 1].end;
-
+  const activeLessons = getLessons(now).filter(l => l.status !== 'empty' && l.status !== 'cancelled');
   const fmt = (sec) => {
     const h = Math.floor(sec / 3600);
     const m = Math.floor((sec % 3600) / 60);
@@ -582,111 +929,158 @@ function updateLiveTimer() {
       ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`
       : `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
   };
-
-  const getPairTitle = (p) => {
-    const item = lessons.find(l => l.pair === p);
-    if (!item) return null;
-    if (item.status === 'changed') return `${item.change.change}${item.change.room ? ' • ' + item.change.room : ''}`;
-    return `${item.base.subject} • ${item.base.room}`;
+  const pairInfo = (p) => {
+    const l = activeLessons.find(x => x.pair === p);
+    if (!l) return null;
+    if (l.status === 'changed') return { title: l.change.change, sub: l.change.room || 'Замена' };
+    return { title: l.base.subject, sub: `${l.base.room} • ${l.base.teacher}` };
   };
 
+  if (now.getDay() === 0 || activeLessons.length === 0) {
+    ambient.style.setProperty('--glow', 'rgba(99, 141, 255, 0.16)');
+    chip.className = 'status-chip idle';
+    statusText.textContent = 'Свободный день';
+    titleEl.textContent = 'Сегодня пар нет';
+    subEl.textContent = 'Можно отдохнуть';
+    digits.className = 'timer-digits idle';
+    digits.textContent = 'Вых';
+    caption.textContent = '';
+    bar.style.width = '0%';
+    nextEl.innerHTML = '<span>Совет:</span> <strong>Проверь расписание на завтра</strong>';
+    return;
+  }
+
+  const secNow = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+  const firstPair = activeLessons[0].pair;
+  const lastPair = activeLessons[activeLessons.length - 1].pair;
+  const dayStart = TIMELINE.find(t => t.pair === firstPair).start;
+  const lastBlocks = TIMELINE.filter(t => t.pair === lastPair);
+  const dayEnd = lastBlocks[lastBlocks.length - 1].end;
+
   if (minNow < dayStart) {
-    const left = dayStart * 60 - secNow;
-    statusEl.textContent = 'До начала пар';
-    titleEl.textContent = `Первая сегодня — ${firstPair} пара`;
-    subEl.textContent = getPairTitle(firstPair);
-    timerLabel.textContent = 'Начнётся через';
-    timerVal.textContent = fmt(left);
-    timerVal.className = 'timer-val break';
-    progress.className = 'progress-fill break';
-    progress.style.width = '0%';
+    const info = pairInfo(firstPair);
+    ambient.style.setProperty('--glow', 'rgba(251, 191, 36, 0.14)');
+    chip.className = 'status-chip break';
+    statusText.textContent = 'До начала пар';
+    titleEl.textContent = info.title;
+    subEl.textContent = `${firstPair} пара в ${PAIRS_TIME[firstPair].start} • ${info.sub}`;
+    digits.className = 'timer-digits break';
+    digits.textContent = fmt(dayStart * 60 - secNow);
+    caption.textContent = 'до начала';
+    bar.className = 'progress-bar break';
+    bar.style.width = '0%';
+    nextEl.innerHTML = `<span>Всего сегодня:</span> <strong>${activeLessons.length} пар(ы)</strong>`;
     return;
   }
 
   if (minNow >= dayEnd) {
-    statusEl.textContent = 'Учебный день завершён';
-    titleEl.textContent = 'Пары на сегодня закончились';
-    subEl.textContent = 'Посмотри расписание на завтра';
-    timerLabel.textContent = '';
-    timerVal.textContent = 'Готово';
-    timerVal.className = 'timer-val';
-    progress.className = 'progress-fill';
-    progress.style.width = '100%';
+    ambient.style.setProperty('--glow', 'rgba(99, 141, 255, 0.16)');
+    chip.className = 'status-chip idle';
+    statusText.textContent = 'День завершён';
+    titleEl.textContent = 'Пары закончились';
+    subEl.textContent = 'Хорошего отдыха!';
+    digits.className = 'timer-digits idle';
+    digits.textContent = '100%';
+    caption.textContent = '';
+    bar.className = 'progress-bar';
+    bar.style.width = '100%';
+    nextEl.innerHTML = '<span>Дальше:</span> <strong>Посмотри пары на завтра</strong>';
     return;
   }
 
-  const block = TIMELINE.find(t => minNow >= t.start && minNow < t.end);
-  if (block) {
-    const left = block.end * 60 - secNow;
-    const pct = ((secNow - block.start * 60) / ((block.end - block.start) * 60)) * 100;
-    const isBreak = block.type === 'break';
+  if (activeBlock) {
+    const left = activeBlock.end * 60 - secNow;
+    const pct = ((secNow - activeBlock.start * 60) / ((activeBlock.end - activeBlock.start) * 60)) * 100;
+    const isBreak = activeBlock.type === 'break';
 
-    statusEl.textContent = block.label;
+    ambient.style.setProperty('--glow', isBreak ? 'rgba(251, 191, 36, 0.18)' : 'rgba(52, 211, 153, 0.18)');
+    chip.className = 'status-chip ' + (isBreak ? 'break' : 'live');
+    statusText.textContent = activeBlock.label;
+
     if (!isBreak) {
-      const info = getPairTitle(block.pair);
-      titleEl.textContent = info || 'Окно (нет пары)';
-      subEl.textContent = info ? 'Идёт занятие' : 'Свободное время до следующей пары';
-      timerLabel.textContent = 'До перерыва / звонка';
+      const info = pairInfo(activeBlock.pair);
+      titleEl.textContent = info ? info.title : 'Окно (нет пары)';
+      subEl.textContent = info ? info.sub : 'Свободное время до следующей пары';
+      caption.textContent = 'до перерыва';
     } else {
-      const nextL = lessons.find(l => l.pair >= (block.nextPair || block.pair));
-      titleEl.textContent = block.label;
-      subEl.textContent = nextL ? `Дальше (${nextL.pair} пара): ${getPairTitle(nextL.pair)}` : 'Скоро домой';
-      timerLabel.textContent = 'Осталось';
+      titleEl.textContent = activeBlock.isLunch ? 'Обеденный перерыв' : activeBlock.label;
+      subEl.textContent = activeBlock.isLunch ? '11:40 – 12:45' : 'Время размяться';
+      caption.textContent = 'осталось';
     }
 
-    timerVal.textContent = fmt(left);
-    timerVal.className = 'timer-val' + (isBreak ? ' break' : '');
-    progress.className = 'progress-fill' + (isBreak ? ' break' : '');
-    progress.style.width = Math.min(100, Math.max(0, pct)) + '%';
+    digits.className = 'timer-digits' + (isBreak ? ' break' : '');
+    digits.textContent = fmt(left);
+    bar.className = 'progress-bar' + (isBreak ? ' break' : '');
+    bar.style.width = Math.min(100, Math.max(0, pct)) + '%';
+
+    let nextStr = activeBlock.nextLabel || '';
+    if (!nextStr && activeBlock.nextPair) {
+      const nextL = activeLessons.find(l => l.pair >= activeBlock.nextPair);
+      if (nextL) {
+        const ni = pairInfo(nextL.pair);
+        nextStr = `${nextL.pair} пара • ${ni.title} (${ni.sub.split(' • ')[0]})`;
+      } else {
+        nextStr = 'Пары на сегодня закончены';
+      }
+    }
+    nextEl.innerHTML = `<span>Дальше:</span> <strong>${nextStr || '—'}</strong>`;
   }
 }
 
 function renderAll() {
-  renderDayTabs();
+  renderDaysStrip();
   renderSchedule();
-  updateLiveTimer();
+  updateLive();
 }
 
-// === 6. КНОПКИ И ЗАГРУЗКА ЗАМЕН ===
+// Кнопки
 document.getElementById('btnToday').onclick = () => {
   selectedDate = getMoscowNow();
-  manualWeekOverride = null;
-  updateQuickButtons();
+  syncQuickBtns();
   renderAll();
 };
 document.getElementById('btnTomorrow').onclick = () => {
-  const d = getMoscowNow();
-  d.setDate(d.getDate() + 1);
+  const d = getMoscowNow(); d.setDate(d.getDate() + 1);
   selectedDate = d;
-  manualWeekOverride = null;
-  updateQuickButtons();
+  syncQuickBtns();
   renderAll();
 };
-document.getElementById('btnToggleWeek').onclick = () => {
-  const cur = getWeekType(selectedDate);
-  manualWeekOverride = cur === 'upper' ? 'lower' : 'upper';
+document.getElementById('prevWeek').onclick = () => {
+  selectedDate = new Date(selectedDate);
+  selectedDate.setDate(selectedDate.getDate() - 7);
+  syncQuickBtns();
   renderAll();
 };
+document.getElementById('nextWeek').onclick = () => {
+  selectedDate = new Date(selectedDate);
+  selectedDate.setDate(selectedDate.getDate() + 7);
+  syncQuickBtns();
+  renderAll();
+};
+
+// Модалка звонков
+const modal = document.getElementById('bellsModal');
+document.getElementById('openBells').onclick = () => modal.classList.add('open');
+document.getElementById('closeBells').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
 
 async function loadChanges() {
   try {
     const res = await fetch('changes.json?t=' + Date.now());
-    if (!res.ok) throw new Error('no file');
+    if (!res.ok) throw new Error();
     changesData = await res.json();
-    document.getElementById('footerInfo').textContent =
-      changesData.updated_at
-        ? `Замены обновлены: ${changesData.updated_at} (МСК) • Источник: portal.novsu.ru`
-        : 'Замены проверены • Источник: portal.novsu.ru';
+    document.getElementById('footer').innerHTML =
+      `Обновлено: ${changesData.updated_at || 'только что'} МСК<br>Источник: <a href="https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=2494286" target="_blank">portal.novsu.ru</a>`;
   } catch {
-    document.getElementById('footerInfo').textContent =
-      'Показано базовое расписание (файл changes.json ещё не создан парсером)';
+    document.getElementById('footer').innerHTML =
+      `Показано базовое расписание • <a href="https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=2494286" target="_blank">portal.novsu.ru</a>`;
   }
   renderAll();
 }
 
 renderAll();
 loadChanges();
-setInterval(updateLiveTimer, 1000);
+setInterval(updateLive, 1000);
 </script>
 </body>
 </html>
