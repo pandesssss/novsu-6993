@@ -12,7 +12,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      /* Тёмная палитра: Обсидиан и Глубинный сланец */
       --bg: #0b0c10;
       --surface: #14161e;
       --surface-2: #1c1f2b;
@@ -23,14 +22,14 @@
       --text: #f2f4fa;
       --muted: #8e96b0;
 
-      /* Майнкрафт-акценты */
       --diamond: #4cc9f0;
       --diamond-soft: rgba(76, 201, 240, 0.14);
       --lapis: #4d7cfe;
       --emerald: #3ee86e;
       --emerald-soft: rgba(62, 232, 110, 0.14);
       --gold: #ffbd2e;
-      --gold-soft: rgba(255, 189, 46, 0.14);
+      --gold-soft: rgba(255, 189, 46, 0.15);
+      --gold-border: rgba(255, 189, 46, 0.6);
       --redstone: #ff3b4e;
       --redstone-soft: rgba(255, 59, 78, 0.16);
       --redstone-border: rgba(255, 59, 78, 0.65);
@@ -45,7 +44,6 @@
     body {
       font-family: var(--sans);
       background-color: var(--bg);
-      /* Тонкая пиксельная сетка глубинного сланца */
       background-image:
         linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
         linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
@@ -66,7 +64,6 @@
       transition: background 0.6s ease;
     }
 
-    /* Объёмная майнкрафт-рамка для блоков */
     .mc-box {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -93,11 +90,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
+    .brand-wrap { display: flex; align-items: center; gap: 14px; }
     .mc-logo {
       width: 48px;
       height: 48px;
@@ -117,13 +110,7 @@
       letter-spacing: 0.02em;
       text-shadow: 2px 2px 0 #000;
     }
-    .week-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
-      color: var(--muted);
-    }
+    .week-meta { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); }
     .week-pill {
       display: inline-flex;
       align-items: center;
@@ -138,11 +125,7 @@
       letter-spacing: 0.03em;
     }
 
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
 
     .icon-btn {
       display: inline-flex;
@@ -151,9 +134,7 @@
       gap: 6px;
       background: var(--surface-2);
       border: 2px solid var(--border);
-      box-shadow:
-        inset 2px 2px 0 var(--border-light),
-        inset -2px -2px 0 var(--border-dark);
+      box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 var(--border-dark);
       color: var(--text);
       padding: 8px 13px;
       font-size: 0.85rem;
@@ -162,44 +143,22 @@
       transition: transform .08s, background .12s, border-color .12s;
     }
     .icon-btn:hover { background: var(--surface-3); border-color: #4a526e; }
-    .icon-btn:active {
-      transform: translateY(2px);
-      box-shadow: inset 2px 2px 0 var(--border-dark);
-    }
+    .icon-btn:active { transform: translateY(2px); box-shadow: inset 2px 2px 0 var(--border-dark); }
     .icon-btn.spinning span { display: inline-block; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    /* Сетка */
-    .layout {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 20px;
-      align-items: start;
-    }
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
+    .layout { display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    .sidebar { display: flex; flex-direction: column; gap: 18px; }
     .main-col { min-width: 0; }
 
     /* Карточка LIVE */
     .hero {
       background: linear-gradient(180deg, #1a1e2c 0%, #12151f 100%);
       border: 2px solid #353b52;
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.12),
-        inset -2px -2px 0 rgba(0, 0, 0, 0.75),
-        0 6px 0 rgba(0, 0, 0, 0.5);
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.12), inset -2px -2px 0 rgba(0, 0, 0, 0.75), 0 6px 0 rgba(0, 0, 0, 0.5);
       padding: 20px;
     }
-    .hero-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      gap: 8px;
-    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
     .status-chip {
       display: inline-flex;
       align-items: center;
@@ -217,54 +176,22 @@
     .status-chip.break { background: var(--gold-soft); border-color: rgba(255, 189, 46, 0.5); color: var(--gold); }
     .status-chip.idle { background: var(--diamond-soft); border-color: rgba(76, 201, 240, 0.45); color: var(--diamond); }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      background: currentColor;
-    }
-    .status-chip.live .dot,
-    .status-chip.break .dot { animation: pulse 1.2s steps(2, end) infinite; }
-    @keyframes pulse {
-      0% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
+    .dot { width: 8px; height: 8px; background: currentColor; }
+    .status-chip.live .dot, .status-chip.break .dot { animation: pulse 1.2s steps(2, end) infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.25; } }
 
-    .clock {
-      font-family: var(--pixel);
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-shadow: 1px 1px 0 #000;
-    }
+    .clock { font-family: var(--pixel); font-size: 0.72rem; color: var(--muted); text-shadow: 1px 1px 0 #000; }
 
-    .hero-main {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 14px;
-      margin-bottom: 16px;
-    }
+    .hero-main { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
     .hero-info { min-width: 0; }
-    .hero-title {
-      font-size: 1.28rem;
-      font-weight: 800;
-      margin-bottom: 4px;
-      word-wrap: break-word;
-      text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
-    }
+    .hero-title { font-size: 1.28rem; font-weight: 800; margin-bottom: 4px; word-wrap: break-word; text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7); }
     .hero-sub { font-size: 0.9rem; color: var(--muted); }
     .hero-timer { text-align: right; flex-shrink: 0; }
-    .timer-digits {
-      font-family: var(--pixel);
-      font-size: 1.25rem;
-      line-height: 1.2;
-      color: var(--emerald);
-      text-shadow: 2px 2px 0 #000;
-    }
+    .timer-digits { font-family: var(--pixel); font-size: 1.25rem; line-height: 1.2; color: var(--emerald); text-shadow: 2px 2px 0 #000; }
     .timer-digits.break { color: var(--gold); }
     .timer-digits.idle { color: var(--diamond); font-size: 1.05rem; }
     .timer-caption { font-size: 0.74rem; color: var(--muted); margin-top: 5px; }
 
-    /* Полоска прогресса в стиле XP-бара из Minecraft */
     .xp-track {
       position: relative;
       height: 14px;
@@ -277,24 +204,12 @@
     .xp-bar {
       height: 100%;
       width: 0%;
-      background: repeating-linear-gradient(
-        90deg,
-        #3ee86e 0px,
-        #3ee86e 14px,
-        #229e47 14px,
-        #229e47 16px
-      );
+      background: repeating-linear-gradient(90deg, #3ee86e 0px, #3ee86e 14px, #229e47 14px, #229e47 16px);
       box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45);
       transition: width 0.5s linear;
     }
     .xp-bar.break {
-      background: repeating-linear-gradient(
-        90deg,
-        #ffbd2e 0px,
-        #ffbd2e 14px,
-        #c78912 14px,
-        #c78912 16px
-      );
+      background: repeating-linear-gradient(90deg, #ffbd2e 0px, #ffbd2e 14px, #c78912 14px, #c78912 16px);
     }
 
     .hero-next {
@@ -309,11 +224,7 @@
     }
     .hero-next strong { color: var(--text); font-weight: 700; }
 
-    /* Панель звонков на ПК */
-    .bells-panel {
-      display: none;
-      padding: 18px 20px;
-    }
+    .bells-panel { display: none; padding: 18px 20px; }
     .panel-title {
       font-family: var(--pixel);
       font-size: 0.76rem;
@@ -325,36 +236,10 @@
     }
 
     /* Навигация */
-    .nav-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-    .nav-left, .nav-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .segmented {
-      display: inline-flex;
-      background: #0e1017;
-      border: 2px solid var(--border);
-      padding: 3px;
-      gap: 3px;
-    }
-    .seg-btn {
-      background: transparent;
-      border: 2px solid transparent;
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 700;
-      padding: 6px 14px;
-      cursor: pointer;
-      transition: .1s;
-    }
+    .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+    .nav-left, .nav-right { display: flex; align-items: center; gap: 8px; }
+    .segmented { display: inline-flex; background: #0e1017; border: 2px solid var(--border); padding: 3px; gap: 3px; }
+    .seg-btn { background: transparent; border: 2px solid transparent; color: var(--muted); font-size: 0.84rem; font-weight: 700; padding: 6px 14px; cursor: pointer; transition: .1s; }
     .seg-btn:hover { color: var(--text); background: var(--surface-2); }
     .seg-btn.active {
       background: var(--surface-3);
@@ -363,43 +248,14 @@
       color: var(--text);
     }
 
-    .week-switcher {
-      display: inline-flex;
-      align-items: center;
-      background: var(--surface);
-      border: 2px solid var(--border);
-      padding: 2px;
-      gap: 4px;
-    }
-    .week-label {
-      padding: 0 10px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-    }
-    .arrow-btn {
-      width: 34px;
-      height: 34px;
-      display: grid;
-      place-items: center;
-      background: var(--surface-2);
-      border: 2px solid transparent;
-      color: var(--text);
-      font-size: 1.15rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .week-switcher { display: inline-flex; align-items: center; background: var(--surface); border: 2px solid var(--border); padding: 2px; gap: 4px; }
+    .week-label { padding: 0 10px; font-size: 0.84rem; font-weight: 700; color: var(--text); white-space: nowrap; }
+    .arrow-btn { width: 34px; height: 34px; display: grid; place-items: center; background: var(--surface-2); border: 2px solid transparent; color: var(--text); font-size: 1.15rem; font-weight: 800; cursor: pointer; }
     .arrow-btn:hover { background: var(--surface-3); border-color: #4a526e; }
     .arrow-btn:active { transform: translateY(1px); }
 
-    /* Полоса дней (как слоты хотбара!) */
-    .days-strip {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      margin-bottom: 18px;
-    }
+    /* Хотбар дней */
+    .days-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 18px; }
     .day-pill {
       position: relative;
       display: flex;
@@ -419,61 +275,35 @@
     .day-pill:active { transform: translateY(2px); }
     .day-pill .d-name { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
     .day-pill .d-num { font-family: var(--pixel); font-size: 0.92rem; color: var(--text); margin: 3px 0; text-shadow: 1px 1px 0 #000; }
-    .day-pill .d-cnt { font-size: 0.7rem; font-weight: 600; opacity: 0.75; }
+    .day-pill .d-cnt { font-size: 0.7rem; font-weight: 700; opacity: 0.8; }
     .day-pill.today { border-color: var(--diamond); }
 
-    /* Красная пометка дней с изменениями (Redstone) */
-    .day-pill.has-changes {
-      background: var(--redstone-soft);
-      border-color: var(--redstone-border);
-      color: #ff99a6;
-    }
+    .day-pill.has-changes { background: var(--redstone-soft); border-color: var(--redstone-border); color: #ff99a6; }
     .day-pill.has-changes .d-num { color: #ffd6dc; }
 
-    /* Выбранный слот хотбара */
+    .day-pill.has-exam { background: var(--gold-soft); border-color: var(--gold-border); color: #ffe08a; }
+    .day-pill.has-exam .d-num { color: #fff0c2; }
+
+    .day-pill.is-holiday { opacity: 0.7; }
+
     .day-pill.active {
       background: var(--lapis);
       border-color: #93b5ff;
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.35),
-        inset -2px -2px 0 rgba(0, 0, 0, 0.45),
-        0 4px 0 rgba(0, 0, 0, 0.55);
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.35), inset -2px -2px 0 rgba(0, 0, 0, 0.45), 0 4px 0 rgba(0, 0, 0, 0.55);
       color: #fff;
+      opacity: 1;
     }
-    .day-pill.active .d-num,
-    .day-pill.active .d-cnt { color: #fff; opacity: 1; }
-    .day-pill.active.has-changes {
-      background: var(--redstone);
-      border-color: #ff99a4;
-    }
+    .day-pill.active .d-num, .day-pill.active .d-cnt { color: #fff; opacity: 1; }
+    .day-pill.active.has-changes { background: var(--redstone); border-color: #ff99a4; }
+    .day-pill.active.has-exam { background: #d49415; border-color: #ffe399; }
 
-    .change-dot {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      width: 7px;
-      height: 7px;
-      background: var(--redstone);
-      box-shadow: 0 0 6px var(--redstone);
-    }
-    .day-pill.active .change-dot { background: #fff; box-shadow: none; }
+    .change-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; background: var(--redstone); box-shadow: 0 0 6px var(--redstone); }
+    .exam-dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+    .day-pill.active .change-dot, .day-pill.active .exam-dot { background: #fff; box-shadow: none; }
 
     /* Заголовок дня */
-    .day-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding: 0 2px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .day-title-group {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .day-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; padding: 0 2px; gap: 10px; flex-wrap: wrap; }
+    .day-title-group { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
     .day-title { font-size: 1.24rem; font-weight: 800; text-shadow: 2px 2px 0 #000; }
     .day-summary { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
 
@@ -490,6 +320,8 @@
     }
     .tag.red { background: var(--redstone-soft); color: #ff7a88; border-color: var(--redstone-border); }
     .tag.green { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(62, 232, 110, 0.5); }
+    .tag.gold { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-border); }
+    .tag.cyan { background: var(--diamond-soft); color: var(--diamond); border-color: rgba(76, 201, 240, 0.5); }
 
     .changes-banner {
       display: flex;
@@ -512,10 +344,7 @@
       position: relative;
       background: var(--surface);
       border: 2px solid var(--border);
-      box-shadow:
-        inset 2px 2px 0 rgba(255, 255, 255, 0.08),
-        inset -2px -2px 0 rgba(0, 0, 0, 0.65),
-        0 4px 0 rgba(0, 0, 0, 0.45);
+      box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08), inset -2px -2px 0 rgba(0, 0, 0, 0.65), 0 4px 0 rgba(0, 0, 0, 0.45);
       padding: 16px 18px 16px 22px;
       display: grid;
       grid-template-columns: 78px 1fr;
@@ -523,76 +352,40 @@
       align-items: center;
       overflow: hidden;
     }
-    .card::before {
-      content: "";
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 6px;
-      background: var(--surface-3);
-    }
+    .card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--surface-3); }
     .card.normal::before { background: var(--lapis); }
-    .card.current {
-      background: linear-gradient(135deg, rgba(62, 232, 110, 0.1), var(--surface));
-      border-color: rgba(62, 232, 110, 0.55);
-    }
+    .card.current { background: linear-gradient(135deg, rgba(62, 232, 110, 0.1), var(--surface)); border-color: rgba(62, 232, 110, 0.55); }
     .card.current::before { background: var(--emerald); }
-    .card.changed {
-      background: linear-gradient(135deg, rgba(255, 59, 78, 0.13), var(--surface));
-      border-color: var(--redstone-border);
-    }
+    .card.changed { background: linear-gradient(135deg, rgba(255, 59, 78, 0.13), var(--surface)); border-color: var(--redstone-border); }
     .card.changed::before { background: var(--redstone); }
-    .card.cancelled {
-      background: linear-gradient(135deg, rgba(255, 59, 78, 0.08), var(--surface));
-      opacity: 0.72;
-      border-color: rgba(255, 59, 78, 0.45);
-    }
+    .card.cancelled { background: linear-gradient(135deg, rgba(255, 59, 78, 0.08), var(--surface)); opacity: 0.72; border-color: rgba(255, 59, 78, 0.45); }
     .card.cancelled::before { background: var(--redstone); }
-    .card.empty {
-      padding: 12px 18px 12px 22px;
-      background: rgba(20, 22, 30, 0.45);
-      border-style: dashed;
-      box-shadow: none;
-      opacity: 0.55;
+    .card.exam {
+      background: linear-gradient(135deg, rgba(255, 189, 46, 0.16), var(--surface));
+      border-color: var(--gold-border);
     }
+    .card.exam::before { background: var(--gold); }
+    .card.holiday {
+      background: linear-gradient(135deg, rgba(76, 201, 240, 0.12), var(--surface));
+      border-color: rgba(76, 201, 240, 0.45);
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .card.holiday::before { background: var(--diamond); }
+    .card.empty { padding: 12px 18px 12px 22px; background: rgba(20, 22, 30, 0.45); border-style: dashed; box-shadow: none; opacity: 0.55; }
     .card.empty::before { display: none; }
 
-    .time-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      font-variant-numeric: tabular-nums;
-      border-right: 2px solid var(--border);
-      padding-right: 14px;
-    }
+    .time-box { display: flex; flex-direction: column; justify-content: center; font-variant-numeric: tabular-nums; border-right: 2px solid var(--border); padding-right: 14px; }
     .pair-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 3px; }
     .t-start { font-family: var(--pixel); font-size: 0.82rem; color: var(--text); text-shadow: 1px 1px 0 #000; margin-bottom: 3px; }
     .t-end { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
 
-    .card-body {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 7px;
-      min-width: 0;
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
+    .card-body { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-width: 0; }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .subj { font-size: 1.08rem; font-weight: 800; color: var(--text); line-height: 1.3; }
     .subj-old { font-size: 0.88rem; color: var(--muted); text-decoration: line-through; }
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
+    .meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.9rem; color: var(--muted); }
     .room-pill {
       display: inline-flex;
       align-items: center;
@@ -617,12 +410,8 @@
       font-weight: 800;
     }
 
-    /* Сетка «Вся неделя» */
-    .week-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 14px;
-    }
+    /* Сетка недели */
+    .week-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     .week-day-card {
       background: var(--surface);
       border: 2px solid var(--border);
@@ -636,118 +425,40 @@
     }
     .week-day-card:hover { border-color: #555f80; background: var(--surface-2); transform: translateY(-2px); }
     .week-day-card.today { border-color: var(--diamond); }
-    .week-day-card.has-changes {
-      border-color: var(--redstone-border);
-      background: linear-gradient(180deg, rgba(255, 59, 78, 0.1), var(--surface) 64px);
-    }
-    .wd-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 10px;
-      border-bottom: 2px solid var(--border);
-      gap: 8px;
-    }
+    .week-day-card.has-changes { border-color: var(--redstone-border); background: linear-gradient(180deg, rgba(255, 59, 78, 0.1), var(--surface) 64px); }
+    .week-day-card.has-exam { border-color: var(--gold-border); background: linear-gradient(180deg, rgba(255, 189, 46, 0.14), var(--surface) 64px); }
+    .wd-head { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 2px solid var(--border); gap: 8px; }
     .wd-title { font-size: 1rem; font-weight: 800; }
     .wd-list { display: flex; flex-direction: column; gap: 9px; }
-    .wd-row {
-      display: grid;
-      grid-template-columns: 48px 1fr;
-      gap: 10px;
-      font-size: 0.88rem;
-      align-items: baseline;
-    }
+    .wd-row { display: grid; grid-template-columns: 48px 1fr; gap: 10px; font-size: 0.88rem; align-items: baseline; }
     .wd-time { color: var(--diamond); font-variant-numeric: tabular-nums; font-weight: 700; font-size: 0.82rem; }
     .wd-subj { font-weight: 700; color: var(--text); }
     .wd-subj.changed { color: #ff8a98; }
+    .wd-subj.exam { color: var(--gold); }
     .wd-subj.cancelled { color: var(--muted); text-decoration: line-through; }
     .wd-room { color: var(--muted); font-size: 0.8rem; margin-top: 2px; }
 
     /* Таблица звонков */
-    .bells-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      font-variant-numeric: tabular-nums;
-    }
-    .bells-table th, .bells-table td {
-      padding: 10px 7px;
-      border-bottom: 2px solid var(--border);
-      text-align: left;
-    }
+    .bells-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+    .bells-table th, .bells-table td { padding: 10px 7px; border-bottom: 2px solid var(--border); text-align: left; }
     .bells-table tr:last-child td { border-bottom: none; }
     .bells-table th { color: var(--muted); font-weight: 700; font-size: 0.76rem; text-transform: uppercase; }
-    .bells-table tr.lunch-row td {
-      color: var(--gold);
-      font-weight: 800;
-      background: rgba(255, 189, 46, 0.08);
-    }
-    .bells-table tr.active-row td {
-      color: var(--emerald);
-      font-weight: 800;
-      background: rgba(62, 232, 110, 0.1);
-    }
+    .bells-table tr.lunch-row td { color: var(--gold); font-weight: 800; background: rgba(255, 189, 46, 0.08); }
+    .bells-table tr.active-row td { color: var(--emerald); font-weight: 800; background: rgba(62, 232, 110, 0.1); }
 
-    /* Футер */
-    footer {
-      margin-top: 24px;
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
+    footer { margin-top: 24px; text-align: center; font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
     footer a { color: var(--diamond); text-decoration: none; font-weight: 600; }
     footer a:hover { text-decoration: underline; }
     .kbd-hint { display: none; margin-top: 8px; opacity: 0.8; }
-    kbd {
-      background: var(--surface-2);
-      border: 2px solid var(--border);
-      padding: 2px 6px;
-      font-size: 0.74rem;
-      font-family: var(--pixel);
-      color: var(--text);
-    }
+    kbd { background: var(--surface-2); border: 2px solid var(--border); padding: 2px 6px; font-size: 0.74rem; font-family: var(--pixel); color: var(--text); }
 
-    /* Модалка звонков */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: flex-end;
-      justify-content: center;
-      z-index: 50;
-      padding: 12px;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 12px; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 520px;
-      background: var(--surface);
-      border: 2px solid #4a526e;
-      box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 var(--border-dark), 0 12px 32px rgba(0,0,0,0.8);
-      padding: 20px;
-    }
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
+    .modal { width: 100%; max-width: 520px; background: var(--surface); border: 2px solid #4a526e; box-shadow: inset 2px 2px 0 var(--border-light), inset -2px -2px 0 var(--border-dark), 0 12px 32px rgba(0,0,0,0.8); padding: 20px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .modal-head h2 { font-family: var(--pixel); font-size: 0.85rem; }
-    .close-btn {
-      background: var(--surface-3);
-      border: 2px solid var(--border);
-      color: var(--text);
-      width: 34px;
-      height: 34px;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
+    .close-btn { background: var(--surface-3); border: 2px solid var(--border); color: var(--text); width: 34px; height: 34px; font-size: 1rem; font-weight: 800; cursor: pointer; }
 
-    /* === ПЛАНШЕТЫ (от 720px) === */
     @media (min-width: 720px) {
       .shell { max-width: 880px; padding: 26px 26px 44px; }
       .brand h1 { font-size: 1.32rem; }
@@ -761,7 +472,6 @@
       .modal-backdrop { align-items: center; }
     }
 
-    /* === НОУТБУКИ И ПК (от 1080px) === */
     @media (min-width: 1080px) {
       .shell { max-width: 1400px; padding: 32px 36px 52px; }
       .brand h1 { font-size: 1.48rem; }
@@ -772,10 +482,7 @@
       .week-label { font-size: 0.92rem; padding: 0 14px; }
       .arrow-btn { width: 38px; height: 38px; font-size: 1.25rem; }
 
-      .layout {
-        grid-template-columns: 450px 1fr;
-        gap: 30px;
-      }
+      .layout { grid-template-columns: 450px 1fr; gap: 30px; }
       .sidebar { position: sticky; top: 28px; gap: 20px; }
       .hero { padding: 24px; }
       .hero-title { font-size: 1.45rem; }
@@ -810,7 +517,6 @@
       .lunch-divider { padding: 14px 22px; font-size: 0.98rem; }
     }
 
-    /* === 2K И ШИРОКИЕ МОНИТОРЫ (от 1500px) === */
     @media (min-width: 1500px) {
       .shell { max-width: 1580px; padding: 38px 44px 56px; }
       .layout { grid-template-columns: 480px 1fr; gap: 36px; }
@@ -826,21 +532,13 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand-wrap">
-        <!-- Пиксельный логотип НовГУ в стиле Minecraft (щит + Н) -->
         <svg class="mc-logo" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-label="НовГУ Minecraft Logo">
-          <!-- Чёрная окантовка щита -->
           <path fill="#050608" d="M2 1h12v1h1v8h-1v2h-1v1h-1v1h-2v1H6v-1H4v-1H3v-1H2v-2H1V2h1V1z"/>
-          <!-- Светлая алмазно-синяя рамка -->
           <path fill="#4cc9f0" d="M2 2h12v8h-1v2h-2v1H9v1H7v-1H5v-1H3v-2H2V2z"/>
-          <!-- Тёмно-лазуритовый центр щита -->
           <path fill="#1b3b9c" d="M3 3h10v7h-1v1h-2v1H6v-1H4v-1H3V3z"/>
-          <!-- Блик в левом верхнем углу -->
           <path fill="#2d5be3" d="M3 3h5v4H3V3z"/>
-          <!-- Пиксельная буква "Н" (НовГУ) -->
           <path fill="#ffffff" d="M5 4h2v3h2V4h2v7H9V8H7v3H5V4z"/>
-          <!-- Тень под буквой -->
           <path fill="#0d1b4a" d="M5 11h2v1H5v-1zm4 0h2v1H9v-1zm-2-3h2v1H7V8z"/>
-          <!-- Золотой пиксель-акцент сверху -->
           <rect x="7" y="2" width="2" height="1" fill="#ffbd2e"/>
         </svg>
 
@@ -867,7 +565,6 @@
     </header>
 
     <div class="layout">
-      <!-- Левая колонка -->
       <aside class="sidebar">
         <section class="hero">
           <div class="hero-top">
@@ -898,7 +595,6 @@
           </div>
         </section>
 
-        <!-- Звонки на ПК -->
         <section class="bells-panel mc-box">
           <div class="panel-title">
             <span>🔔 Звонки</span>
@@ -919,7 +615,6 @@
         </section>
       </aside>
 
-      <!-- Правая колонка -->
       <div class="main-col">
         <div class="nav-row">
           <div class="nav-left">
@@ -939,7 +634,6 @@
 
         <div class="days-strip" id="daysStrip"></div>
 
-        <!-- Режим День -->
         <div id="dayViewWrap">
           <div class="day-header">
             <div class="day-title-group">
@@ -952,7 +646,6 @@
           <main class="lessons" id="lessons"></main>
         </div>
 
-        <!-- Режим Неделя -->
         <div id="weekViewWrap" style="display:none;">
           <div class="day-header">
             <div class="day-title" id="weekRangeTitle"></div>
@@ -971,7 +664,6 @@
     </div>
   </div>
 
-  <!-- Модалка звонков (телефон / планшет) -->
   <div class="modal-backdrop" id="bellsModal">
     <div class="modal">
       <div class="modal-head">
@@ -1070,6 +762,12 @@ const BASE_SCHEDULE = {
   }
 };
 
+// Экзамены группы 6993 (в эти дни только экзамен, без обычных пар)
+const EXAMS = {
+  '2026-12-21': { subject: 'Информатика', time: '09:00', teacher: 'Ильин В.Р.', room: 'ауд. 123' },
+  '2026-12-24': { subject: 'Математика',  time: '09:00', teacher: 'Ширина Т.С.', room: 'ауд. 410' }
+};
+
 const DAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const DAYS_FULL  = ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'];
 const FALLBACK_ANCHOR = { date: '2026-12-02', type: 'lower', source: 'fallback' };
@@ -1101,6 +799,21 @@ function mondayUTC(y, m, day) {
   return dt.getTime();
 }
 
+function getSpecialDay(d) {
+  const key = dateKey(d);
+  const month = d.getMonth() + 1;
+  if (key < '2026-09-01' || month === 7 || month === 8) {
+    return { type: 'holiday', title: 'Летние каникулы', sub: 'Пар нет — можно отдыхать', emoji: '☀️' };
+  }
+  if (key >= '2026-12-27' && key <= '2027-01-10') {
+    return { type: 'holiday', title: 'Зимние каникулы', sub: 'с 27 декабря по 10 января — пар нет', emoji: '❄️' };
+  }
+  if (EXAMS[key]) {
+    return { type: 'exam', exam: EXAMS[key] };
+  }
+  return null;
+}
+
 function getWeekType(d) {
   const key = dateKey(d);
   if (changesData.week_overrides && changesData.week_overrides[key]) {
@@ -1119,6 +832,8 @@ function hasDayChanges(key) {
 }
 
 function getLessons(d) {
+  const special = getSpecialDay(d);
+  if (special) return [];
   const dow = d.getDay();
   if (dow === 0) return [];
   const wt = getWeekType(d);
@@ -1148,19 +863,30 @@ function pluralPairs(n) {
 }
 
 function getNextStudyDayPreview(fromDate) {
-  for (let offset = 1; offset <= 7; offset++) {
+  for (let offset = 1; offset <= 30; offset++) {
     const d = new Date(fromDate);
     d.setDate(fromDate.getDate() + offset);
+    const special = getSpecialDay(d);
+    if (special && special.type === 'holiday') continue;
+
+    const dayWord = offset === 1
+      ? 'Завтра'
+      : d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }).replace('.', '');
+
+    if (special && special.type === 'exam') {
+      const ex = special.exam;
+      return `${dayWord} в ${ex.time} — ⭐ Экзамен: ${ex.subject} (${ex.room})`;
+    }
+
     const active = getLessons(d).filter(l => l.status !== 'empty' && l.status !== 'cancelled');
     if (active.length > 0) {
       const first = active[0];
       const title = first.status === 'changed' ? first.change.change : first.base.subject;
       const room = first.status === 'changed' ? (first.change.room || 'Замена') : first.base.room;
-      const dayWord = offset === 1 ? 'Завтра' : DAYS_SHORT[d.getDay()];
       return `${dayWord} в ${PAIRS_TIME[first.pair].start} — ${title} (${room})`;
     }
   }
-  return 'Проверь расписание на следующую неделю';
+  return 'Отдыхаем!';
 }
 
 function renderDaysStrip() {
@@ -1179,19 +905,31 @@ function renderDaysStrip() {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     const k = dateKey(d);
-    const hasCh = hasDayChanges(k);
-    const cnt = getLessons(d).filter(l => l.status !== 'empty' && l.status !== 'cancelled').length;
+    const special = getSpecialDay(d);
+    const hasCh = !special && hasDayChanges(k);
+    const isExam = special && special.type === 'exam';
+    const isHoliday = special && special.type === 'holiday';
+
+    let cntText = 'вых';
+    if (isHoliday) cntText = 'кан';
+    else if (isExam) cntText = 'экз';
+    else {
+      const cnt = getLessons(d).filter(l => l.status !== 'empty' && l.status !== 'cancelled').length;
+      cntText = cnt ? cnt + ' п.' : 'вых';
+    }
 
     const btn = document.createElement('button');
     btn.className = 'day-pill'
       + (k === selStr && viewMode === 'day' ? ' active' : '')
       + (k === todayStr ? ' today' : '')
-      + (hasCh ? ' has-changes' : '');
+      + (hasCh ? ' has-changes' : '')
+      + (isExam ? ' has-exam' : '')
+      + (isHoliday ? ' is-holiday' : '');
     btn.innerHTML = `
-      ${hasCh ? '<span class="change-dot"></span>' : ''}
+      ${isExam ? '<span class="exam-dot"></span>' : (hasCh ? '<span class="change-dot"></span>' : '')}
       <span class="d-name">${DAYS_SHORT[i + 1]}</span>
       <span class="d-num">${d.getDate()}</span>
-      <span class="d-cnt">${cnt ? cnt + ' п.' : 'вых'}</span>
+      <span class="d-cnt">${cntText}</span>
     `;
     btn.onclick = () => {
       selectedDate = d;
@@ -1236,10 +974,56 @@ function renderSchedule() {
   document.getElementById('dayTitle').textContent = `${DAYS_FULL[dow]}, ${niceDate}`;
 
   const key = dateKey(selectedDate);
-  const hasCh = hasDayChanges(key);
+  const special = getSpecialDay(selectedDate);
+  const list = document.getElementById('lessons');
+  list.innerHTML = '';
+  document.getElementById('changesBannerWrap').innerHTML = '';
 
+  // Каникулы
+  if (special && special.type === 'holiday') {
+    document.getElementById('daySummary').textContent = 'Каникулы';
+    document.getElementById('dayBadge').innerHTML = '<span class="tag cyan">Каникулы</span>';
+    list.innerHTML = `
+      <div class="card holiday">
+        <div class="card-body" style="align-items:center;">
+          <div style="font-size:2rem;margin-bottom:4px;">${special.emoji}</div>
+          <div class="subj" style="font-size:1.3rem;">${special.title}</div>
+          <div class="meta-row" style="justify-content:center;">${special.sub}</div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  // Экзамен (в этот день только экзамен)
+  if (special && special.type === 'exam') {
+    const ex = special.exam;
+    document.getElementById('daySummary').textContent = `Экзамен · ${ex.time}`;
+    document.getElementById('dayBadge').innerHTML = '<span class="tag gold">⭐ Экзамен</span>';
+    list.innerHTML = `
+      <div class="card exam">
+        <div class="time-box">
+          <span class="pair-badge" style="color:var(--gold)">Экзамен</span>
+          <span class="t-start">${ex.time}</span>
+          <span class="t-end">Начало</span>
+        </div>
+        <div class="card-body">
+          <div class="card-top">
+            <div class="subj">${ex.subject}</div>
+            <span class="tag gold">Сессия</span>
+          </div>
+          <div class="meta-row">
+            <span class="room-pill">${ex.room}</span>
+            <span>${ex.teacher}</span>
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  const hasCh = hasDayChanges(key);
   const lessons = getLessons(selectedDate);
   const activeOnly = lessons.filter(l => l.status !== 'empty' && l.status !== 'cancelled');
+
   if (dow === 0 || activeOnly.length === 0) {
     document.getElementById('daySummary').textContent = 'Нет пар';
   } else {
@@ -1255,9 +1039,6 @@ function renderSchedule() {
   document.getElementById('changesBannerWrap').innerHTML = hasCh
     ? '<div class="changes-banner">⚠️ В этот день есть изменения в расписании группы 6993</div>'
     : '';
-
-  const list = document.getElementById('lessons');
-  list.innerHTML = '';
 
   if (dow === 0) {
     list.innerHTML = `<div class="card empty"><div class="time-box"><span class="t-start">Вых</span></div><div class="card-body"><div class="subj" style="color:var(--muted)">Воскресенье — пар нет</div></div></div>`;
@@ -1339,11 +1120,16 @@ function renderWeekGrid() {
     const d = new Date(monday);
     d.setDate(monday.getDate() + i);
     const k = dateKey(d);
-    const hasCh = hasDayChanges(k);
-    const lessons = getLessons(d).filter(l => l.status !== 'empty');
+    const special = getSpecialDay(d);
+    const isExam = special && special.type === 'exam';
+    const isHoliday = special && special.type === 'holiday';
+    const hasCh = !special && hasDayChanges(k);
 
     const card = document.createElement('div');
-    card.className = 'week-day-card' + (k === todayStr ? ' today' : '') + (hasCh ? ' has-changes' : '');
+    card.className = 'week-day-card'
+      + (k === todayStr ? ' today' : '')
+      + (hasCh ? ' has-changes' : '')
+      + (isExam ? ' has-exam' : '');
     card.onclick = () => {
       selectedDate = d;
       viewMode = 'day';
@@ -1352,31 +1138,51 @@ function renderWeekGrid() {
       renderAll();
     };
 
-    const rowsHtml = lessons.length === 0
-      ? '<div style="color:var(--muted);font-size:0.86rem;">Пар нет</div>'
-      : lessons.map(item => {
-          if (item.status === 'cancelled') {
+    let rowsHtml = '';
+    let badgeHtml = k === todayStr ? '<span class="tag green">Сегодня</span>' : '';
+
+    if (isHoliday) {
+      badgeHtml = '<span class="tag cyan">Каникулы</span>';
+      rowsHtml = `<div style="color:var(--muted);font-size:0.88rem;">${special.emoji} ${special.title}</div>`;
+    } else if (isExam) {
+      badgeHtml = '<span class="tag gold">Экзамен</span>';
+      const ex = special.exam;
+      rowsHtml = `<div class="wd-row">
+        <span class="wd-time" style="color:var(--gold)">${ex.time}</span>
+        <div>
+          <div class="wd-subj exam">⭐ ${ex.subject}</div>
+          <div class="wd-room">${ex.room} · ${ex.teacher}</div>
+        </div>
+      </div>`;
+    } else {
+      if (hasCh) badgeHtml = '<span class="tag red">Замены</span>';
+      const lessons = getLessons(d).filter(l => l.status !== 'empty');
+      rowsHtml = lessons.length === 0
+        ? '<div style="color:var(--muted);font-size:0.86rem;">Пар нет</div>'
+        : lessons.map(item => {
+            if (item.status === 'cancelled') {
+              return `<div class="wd-row">
+                <span class="wd-time">${PAIRS_TIME[item.pair].start}</span>
+                <div><div class="wd-subj cancelled">${item.base ? item.base.subject : (item.change.original || 'Пара')}</div><div class="wd-room" style="color:var(--redstone)">Отмена</div></div>
+              </div>`;
+            }
+            if (item.status === 'changed') {
+              return `<div class="wd-row">
+                <span class="wd-time">${PAIRS_TIME[item.pair].start}</span>
+                <div><div class="wd-subj changed">${item.change.change}</div><div class="wd-room">${item.change.room || 'Замена'}</div></div>
+              </div>`;
+            }
             return `<div class="wd-row">
               <span class="wd-time">${PAIRS_TIME[item.pair].start}</span>
-              <div><div class="wd-subj cancelled">${item.base ? item.base.subject : (item.change.original || 'Пара')}</div><div class="wd-room" style="color:var(--redstone)">Отмена</div></div>
+              <div><div class="wd-subj">${item.base.subject}</div><div class="wd-room">${item.base.room}</div></div>
             </div>`;
-          }
-          if (item.status === 'changed') {
-            return `<div class="wd-row">
-              <span class="wd-time">${PAIRS_TIME[item.pair].start}</span>
-              <div><div class="wd-subj changed">${item.change.change}</div><div class="wd-room">${item.change.room || 'Замена'}</div></div>
-            </div>`;
-          }
-          return `<div class="wd-row">
-            <span class="wd-time">${PAIRS_TIME[item.pair].start}</span>
-            <div><div class="wd-subj">${item.base.subject}</div><div class="wd-room">${item.base.room}</div></div>
-          </div>`;
-        }).join('');
+          }).join('');
+    }
 
     card.innerHTML = `
       <div class="wd-head">
         <span class="wd-title">${DAYS_FULL[i + 1]}, ${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}</span>
-        ${hasCh ? '<span class="tag red">Замены</span>' : (k === todayStr ? '<span class="tag green">Сегодня</span>' : '')}
+        ${badgeHtml}
       </div>
       <div class="wd-list">${rowsHtml}</div>
     `;
@@ -1397,6 +1203,38 @@ function updateLive() {
   const bar = document.getElementById('progressBar');
   const nextEl = document.getElementById('heroNext');
   const ambient = document.getElementById('ambient');
+
+  const specialToday = getSpecialDay(now);
+
+  if (specialToday && specialToday.type === 'holiday') {
+    ambient.style.setProperty('--glow', 'rgba(76, 201, 240, 0.16)');
+    chip.className = 'status-chip idle';
+    statusText.textContent = 'Каникулы';
+    titleEl.textContent = `${specialToday.emoji} ${specialToday.title}`;
+    subEl.textContent = specialToday.sub;
+    digits.className = 'timer-digits idle';
+    digits.textContent = 'ОТДЫХ';
+    caption.textContent = '';
+    bar.style.width = '0%';
+    nextEl.innerHTML = `<span>Дальше:</span> <strong>${getNextStudyDayPreview(now)}</strong>`;
+    return;
+  }
+
+  if (specialToday && specialToday.type === 'exam') {
+    const ex = specialToday.exam;
+    ambient.style.setProperty('--glow', 'rgba(255, 189, 46, 0.18)');
+    chip.className = 'status-chip break';
+    statusText.textContent = 'День экзамена';
+    titleEl.textContent = `⭐ ${ex.subject}`;
+    subEl.textContent = `Начало в ${ex.time} • ${ex.room} • ${ex.teacher}`;
+    digits.className = 'timer-digits break';
+    digits.textContent = ex.time;
+    caption.textContent = 'экзамен';
+    bar.className = 'xp-bar break';
+    bar.style.width = '100%';
+    nextEl.innerHTML = `<span>Дальше:</span> <strong>${getNextStudyDayPreview(now)}</strong>`;
+    return;
+  }
 
   const minNow = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
   const activeBlock = TIMELINE.find(t => minNow >= t.start && minNow < t.end);
