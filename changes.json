@@ -1,5 +1,5 @@
 {
-  "updated_at": "25.12.2026 21:36",
+  "updated_at": "25.12.2026 21:40",
   "week_anchor": {
     "date": "2026-08-31",
     "type": "upper",
@@ -52,7 +52,7 @@
     },
     {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=18244"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=800100"
     },
     {
       "title": "Расписание колледжей",
@@ -60,14 +60,199 @@
     },
     {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=472879"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=841005"
     }
   ],
+  "base_schedule": {
+    "1": {
+      "1": {
+        "both": {
+          "subject": "Физическая культура",
+          "teacher": "Демченко Д.Л.",
+          "room": "СП зал"
+        }
+      },
+      "2": {
+        "both": {
+          "subject": "Информатика",
+          "teacher": "Ильин В.Р. / Крежова Е.Д.",
+          "room": "ауд. 123 / ауд. 416",
+          "subgroups": [
+            {
+              "subject": "Информатика (п/г 1)",
+              "teacher": "Ильин В.Р.",
+              "room": "ауд. 123"
+            },
+            {
+              "subject": "Информатика (п/г 2)",
+              "teacher": "Крежова Е.Д.",
+              "room": "ауд. 416"
+            }
+          ]
+        }
+      },
+      "3": {
+        "both": {
+          "subject": "Математика",
+          "teacher": "Ширина Т.С.",
+          "room": "ауд. 410"
+        }
+      },
+      "4": {
+        "both": {
+          "subject": "Иностранный язык (п/г 1)",
+          "teacher": "Плаксина И.А.",
+          "room": "ауд. 406"
+        }
+      }
+    },
+    "2": {
+      "1": {
+        "both": {
+          "subject": "Математика",
+          "teacher": "Ширина Т.С.",
+          "room": "ауд. 410"
+        }
+      },
+      "2": {
+        "both": {
+          "subject": "Литература",
+          "teacher": "Таранец И.В.",
+          "room": "ауд. 311"
+        }
+      },
+      "3": {
+        "both": {
+          "subject": "География",
+          "teacher": "Базарова Е.В.",
+          "room": "ауд. 310"
+        }
+      },
+      "4": {
+        "both": {
+          "subject": "Иностранный язык (п/г 2)",
+          "teacher": "Плаксина И.А.",
+          "room": "ауд. 406"
+        }
+      }
+    },
+    "3": {
+      "1": {
+        "both": {
+          "subject": "Математика",
+          "teacher": "Ширина Т.С.",
+          "room": "ауд. 410"
+        }
+      },
+      "2": {
+        "both": {
+          "subject": "Русский язык",
+          "teacher": "Таранец И.В.",
+          "room": "ауд. 311"
+        }
+      },
+      "3": {
+        "both": {
+          "subject": "Информатика",
+          "teacher": "Ильин В.Р.",
+          "room": "ауд. 123"
+        }
+      },
+      "4": {
+        "upper": {
+          "subject": "Индивидуальный проект",
+          "teacher": "Ильин В.Р.",
+          "room": "ауд. 123"
+        },
+        "lower": {
+          "subject": "Основы безопасности и защиты Родины",
+          "teacher": "Голубева Г.А.",
+          "room": "ауд. 221"
+        }
+      }
+    },
+    "4": {
+      "1": {
+        "upper": {
+          "subject": "Литература",
+          "teacher": "Таранец И.В.",
+          "room": "ауд. 311"
+        },
+        "lower": {
+          "subject": "Физика",
+          "teacher": "Комаров В.С.",
+          "room": "ауд. 317"
+        }
+      },
+      "2": {
+        "both": {
+          "subject": "История",
+          "teacher": "Фролова Т.А.",
+          "room": ""
+        }
+      },
+      "3": {
+        "both": {
+          "subject": "Химия",
+          "teacher": "Пахомова Л.Д.",
+          "room": "ауд. 315"
+        }
+      },
+      "4": {
+        "both": {
+          "subject": "Обществознание",
+          "teacher": "Воробьев М.А.",
+          "room": "ауд. 412"
+        }
+      }
+    },
+    "5": {
+      "1": {
+        "both": {
+          "subject": "История",
+          "teacher": "Фролова Т.А.",
+          "room": ""
+        }
+      },
+      "2": {
+        "both": {
+          "subject": "Математика",
+          "teacher": "Ширина Т.С.",
+          "room": "ауд. 410"
+        }
+      }
+    },
+    "6": {
+      "1": null,
+      "2": null,
+      "3": null,
+      "4": null
+    }
+  },
+  "pairs_time": {
+    "1": {
+      "start": "08:30",
+      "end": "10:10"
+    },
+    "2": {
+      "start": "10:20",
+      "end": "12:00"
+    },
+    "3": {
+      "start": "12:45",
+      "end": "14:25"
+    },
+    "4": {
+      "start": "14:35",
+      "end": "16:15"
+    }
+  },
   "base_schedule_meta": {
     "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls",
     "last_modified": "Thu, 24 Dec 2026 12:04:46 GMT",
-    "bytes": 35328,
-    "sheets": 2
+    "approved_date": "2026-12-28",
+    "header": "2025-2026 учебный год, 2 семестр",
+    "lessons_count": 20
   },
   "changes": {
     "2026-09-11": {
