@@ -1,10 +1,72 @@
 {
-  "updated_at": "25.12.2026 21:01",
+  "updated_at": "25.12.2026 21:32",
   "week_anchor": {
-    "date": "2026-12-19",
+    "date": "2026-08-31",
     "type": "upper",
-    "source": "docx"
+    "source": "docx_consensus",
+    "anomaly_weeks": [
+      "2026-11-09",
+      "2026-12-14"
+    ]
   },
+  "holidays": [
+    {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "title": "Зимние каникулы",
+      "sub": "с 21 декабря по 10 января — выход 11 января (экзамены 21 и 24 дек)",
+      "iconKey": "snow"
+    },
+    {
+      "start": "2027-07-01",
+      "end": "2027-08-31",
+      "title": "Летние каникулы",
+      "sub": "Пар нет — можно отдыхать",
+      "iconKey": "sun"
+    }
+  ],
+  "calendar_links": [
+    {
+      "title": "Расписание занятий",
+      "url": "https://portal.novsu.ru/univer/timetable/ochn/"
+    },
+    {
+      "title": "Расписание",
+      "url": "https://portal.novsu.ru/univer/timetable/"
+    },
+    {
+      "title": "Расписание",
+      "url": "https://portal.novsu.ru/univer/timetable/timetable/"
+    },
+    {
+      "title": "Расписание виртуальных групп",
+      "url": "https://portal.novsu.ru/univer/timetable/virtualGroups/"
+    },
+    {
+      "title": "Календарные учебные графики на учебный год",
+      "url": "https://portal.novsu.ru/study/umk1/calendar/"
+    },
+    {
+      "title": "ПТК",
+      "url": "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473211"
+    },
+    {
+      "title": "6993",
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=617621"
+    },
+    {
+      "title": "Расписание колледжей",
+      "url": "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473210"
+    },
+    {
+      "title": "6993",
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=739333"
+    },
+    {
+      "title": "3861",
+      "url": "https://portal.novsu.ru/npe/files/_timetable/spoinpo/3861 3972 3973.xls?rnd=699311"
+    }
+  ],
   "changes": {
     "2026-09-11": {
       "2": {
@@ -33,20 +95,6 @@
       },
       "4": {
         "original": "Биология,Зазяблая",
-        "change": "",
-        "room": "Не будет"
-      }
-    },
-    "2026-11-02": {
-      "3": {
-        "original": "Иностранный язык, Плаксина И.А., п/г1",
-        "change": "",
-        "room": "Не будет"
-      }
-    },
-    "2026-11-05": {
-      "1": {
-        "original": "История, Фролова Т.А.",
         "change": "",
         "room": "Не будет"
       }
@@ -85,11 +133,23 @@
         "change": "",
         "room": "Не будет"
       }
+    },
+    "2026-11-02": {
+      "3": {
+        "original": "Иностранный язык, Плаксина И.А., п/г1",
+        "change": "",
+        "room": "Не будет"
+      }
+    },
+    "2026-11-05": {
+      "1": {
+        "original": "История, Фролова Т.А.",
+        "change": "",
+        "room": "Не будет"
+      }
     }
   },
   "week_overrides": {
-    "2026-12-01": "lower",
-    "2026-12-02": "lower",
     "2026-09-02": "upper",
     "2026-09-03": "upper",
     "2026-09-04": "upper",
@@ -115,26 +175,6 @@
     "2026-09-28": "upper",
     "2026-09-29": "upper",
     "2026-09-30": "upper",
-    "2026-11-02": "lower",
-    "2026-11-03": "lower",
-    "2026-11-05": "lower",
-    "2026-11-06": "lower",
-    "2026-11-09": "lower",
-    "2026-11-10": "upper",
-    "2026-11-12": "upper",
-    "2026-11-13": "upper",
-    "2026-11-14": "upper",
-    "2026-11-16": "lower",
-    "2026-11-17": "lower",
-    "2026-11-18": "lower",
-    "2026-11-19": "lower",
-    "2026-11-21": "lower",
-    "2026-11-23": "upper",
-    "2026-11-24": "upper",
-    "2026-11-25": "upper",
-    "2026-11-26": "upper",
-    "2026-11-28": "upper",
-    "2026-11-30": "lower",
     "2026-10-01": "upper",
     "2026-10-02": "upper",
     "2026-10-05": "lower",
@@ -159,6 +199,28 @@
     "2026-10-28": "upper",
     "2026-10-29": "upper",
     "2026-10-30": "upper",
+    "2026-11-02": "lower",
+    "2026-11-03": "lower",
+    "2026-11-05": "lower",
+    "2026-11-06": "lower",
+    "2026-11-09": "lower",
+    "2026-11-10": "upper",
+    "2026-11-12": "upper",
+    "2026-11-13": "upper",
+    "2026-11-14": "upper",
+    "2026-11-16": "lower",
+    "2026-11-17": "lower",
+    "2026-11-18": "lower",
+    "2026-11-19": "lower",
+    "2026-11-21": "lower",
+    "2026-11-23": "upper",
+    "2026-11-24": "upper",
+    "2026-11-25": "upper",
+    "2026-11-26": "upper",
+    "2026-11-28": "upper",
+    "2026-11-30": "lower",
+    "2026-12-01": "lower",
+    "2026-12-02": "lower",
     "2026-12-03": "lower",
     "2026-12-04": "lower",
     "2026-12-11": "upper",
@@ -248,5 +310,9 @@
     "2026-12-16",
     "2026-12-18",
     "2026-12-19"
-  ]
+  ],
+  "processed_urls": {
+    "https://portal.novsu.ru/file/2506774": "2026-12-18",
+    "https://portal.novsu.ru/file/2507370": "2026-12-19"
+  }
 }
