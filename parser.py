@@ -439,6 +439,19 @@ def collect_calendar_links(session: requests.Session):
     return found
 
 
+DAY_NAME_TO_DOW = {
+    "понедельник": "1",
+    "вторник": "2",
+    "среда": "3",
+    "четверг": "4",
+    "пятница": "5",
+    "суббота": "6",
+}
+
+TIME_RANGE_RE = re.compile(r"(\d{1,2})[.:](\d{2})\s*[-–—]\s*(\d{1,2})[.:](\d{2})")
+TEACHER_RE = re.compile(r"[А-ЯЁ][а-яё\-]+(?:\s+[А-ЯЁ]\.(?:\s*[А-ЯЁ]\.)?)")
+
+
 def find_group_xls_url(calendar_links: list) -> str:
     for item in calendar_links:
         url = (item.get("url") or "").strip()
@@ -450,53 +463,259 @@ def find_group_xls_url(calendar_links: list) -> str:
     return GROUP_XLS_FALLBACK
 
 
-def fetch_and_inspect_group_xls(session: requests.Session, xls_url: str):
-    """Скачивает 6993.xls с обходом кэша и печатает структуру листов/ячеек для точного парсинга."""
+def normalize_room(raw_room: str) -> str:
+    r = re.sub(r"\s+", " ", (raw_room or "")).strip(" ,.;:")
+    if not r:
+        return ""
+    if re.fullmatch(r"ауд\.?", r, re.IGNORECASE):
+        return ""
+    m = re.match(r"^ауд\.?\s*(.+)$", r, re.IGNORECASE)
+    if m:
+        val = m.group(1).strip(" ,.;:")
+        return f"ауд. {val}" if val else ""
+    if re.fullmatch(r"\d+[а-яА-Яa-zA-Z\-]*", r):
+        return f"ауд. {r}"
+    return r
+
+
+def parse_single_lesson_text(raw: str):
+    """Разбирает строку вида 'Математика, Ширина Т.С., ауд.410' или с п/г."""
+    txt = re.sub(r"\s+", " ", (raw or "")).strip(" ,;")
+    if not txt:
+        return None
+
+    # Убираем пустой хвост ', ауд.'
+    txt = re.sub(r",?\s*ауд\.?\s*$", "", txt, flags=re.IGNORECASE).strip(" ,;")
+    parts = [p.strip() for p in txt.split(",") if p.strip()]
+    if not parts:
+        return None
+
+    subject = parts[0]
+    subgroup = None
+    teacher = ""
+    room = ""
+
+    for part in parts[1:]:
+        if re.fullmatch(r"п/г\s*\d+", part, re.IGNORECASE):
+            subgroup = re.sub(r"\s+", " ", part).lower()
+            continue
+        if re.search(r"ауд\.?", part, re.IGNORECASE) or re.search(r"зал|спорт|мастерск|лаб|онлайн|дистант", part, re.IGNORECASE) or re.fullmatch(r"\d+[а-яА-Яa-zA-Z\-]*", part):
+            room = normalize_room(part)
+            continue
+        if not teacher and (TEACHER_RE.search(part) or re.search(r"^[А-ЯЁ][а-яё\-]+$", part)):
+            teacher = part
+            continue
+        if not room:
+            room = normalize_room(part)
+
+    if subject:
+        subject = subject[0].upper() + subject[1:]
+    if subgroup and subgroup not in subject.lower():
+        subject = f"{subject} ({subgroup})"
+
+    return {
+        "subject": subject,
+        "teacher": teacher,
+        "room": room,
+    }
+
+
+def parse_lesson_cell(raw: str):
+    """Поддерживает обычные пары и пары с двумя подгруппами в одной ячейке."""
+    txt = re.sub(r"\s+", " ", (raw or "")).strip()
+    if not txt:
+        return None
+
+    # Если в ячейке указаны обе подгруппы ('п/г 1 ... п/г 2 ...')
+    if re.search(r"п/г\s*1", txt, re.IGNORECASE) and re.search(r"п/г\s*2", txt, re.IGNORECASE):
+        chunks = [c.strip(" ,;") for c in re.split(r",\s*(?=[^,]+,\s*п/г\s*[12])", txt, flags=re.IGNORECASE) if c.strip(" ,;")]
+        if len(chunks) < 2:
+            chunks = [c.strip(" ,;") for c in re.split(r",\s*(?=п/г\s*[12])", txt, flags=re.IGNORECASE) if c.strip(" ,;")]
+        subgroups = []
+        for ch in chunks:
+            parsed = parse_single_lesson_text(ch)
+            if parsed:
+                subgroups.append(parsed)
+        if len(subgroups) >= 2:
+            base_subj = re.sub(r"\s*\(п/г\s*\d+\)\s*", "", subgroups[0]["subject"]).strip()
+            teachers = " / ".join(s["teacher"] for s in subgroups if s["teacher"])
+            rooms = " / ".join(s["room"] for s in subgroups if s["room"])
+            return {
+                "subject": base_subj,
+                "teacher": teachers,
+                "room": rooms,
+                "subgroups": subgroups,
+            }
+
+    return parse_single_lesson_text(txt)
+
+
+def parse_time_range(raw: str):
+    m = TIME_RANGE_RE.search(raw or "")
+    if not m:
+        return None
+    sh, sm, eh, em = (int(x) for x in m.groups())
+    return {
+        "start": f"{sh:02d}:{sm:02d}",
+        "end": f"{eh:02d}:{em:02d}",
+    }
+
+
+def parse_group_xls(content: bytes, base_url: str, last_modified: str = None):
+    if not content or content[:8] != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
+        return None
+
+    wb = xlrd.open_workbook(file_contents=content, formatting_info=True)
+    target_sheet = None
+    for s_idx in range(wb.nsheets):
+        sh = wb.sheet_by_index(s_idx)
+        for rr in range(min(sh.nrows, 60)):
+            if any(str(sh.cell_value(rr, cc)).strip().lower() == "понедельник" for cc in range(min(sh.ncols, 4))):
+                target_sheet = sh
+                break
+        if target_sheet is not None:
+            break
+    if target_sheet is None:
+        return None
+
+    sh = target_sheet
+    merged_by_top = {}
+    covered = {}
+    for rlo, rhi, clo, chi in sh.merged_cells:
+        merged_by_top[(rlo, clo)] = (rhi - rlo, chi - clo)
+        for rr in range(rlo, rhi):
+            for cc in range(clo, chi):
+                covered[(rr, cc)] = (rlo, clo)
+
+    def cell_text(rr: int, cc: int) -> str:
+        if rr < 0 or rr >= sh.nrows or cc < 0 or cc >= sh.ncols:
+            return ""
+        v = sh.cell_value(rr, cc)
+        return re.sub(r"\s+", " ", str(v)).strip() if v not in ("", None) else ""
+
+    # Заголовок и дата утверждения
+    header_text = ""
+    approved_date = None
+    for rr in range(min(8, sh.nrows)):
+        for cc in range(min(4, sh.ncols)):
+            val = sh.cell_value(rr, cc)
+            if isinstance(val, (int, float)) and sh.cell_type(rr, cc) in (xlrd.XL_CELL_DATE, xlrd.XL_CELL_NUMBER):
+                if 44000 <= val <= 50000:
+                    try:
+                        y, m, d, *_ = xlrd.xldate_as_tuple(val, wb.datemode)
+                        approved_date = f"{y:04d}-{m:02d}-{d:02d}"
+                    except Exception:
+                        pass
+            elif isinstance(val, str):
+                s = re.sub(r"\s+", " ", val).strip()
+                if "семестр" in s.lower() or "учебный год" in s.lower():
+                    header_text = s
+
+    # Находим границы дней недели по колонке 0
+    day_starts = []
+    for rr in range(sh.nrows):
+        low = cell_text(rr, 0).lower()
+        if low in DAY_NAME_TO_DOW:
+            rowspan = merged_by_top.get((rr, 0), (1, 1))[0]
+            day_starts.append((DAY_NAME_TO_DOW[low], rr, rr + max(rowspan, 1)))
+
+    if not day_starts:
+        return None
+
+    # Уточняем концы дней, если день не был объединён
+    day_ranges = []
+    for i, (dow, start_r, end_r) in enumerate(day_starts):
+        next_start = day_starts[i + 1][1] if i + 1 < len(day_starts) else sh.nrows
+        day_ranges.append((dow, start_r, min(end_r, next_start) if end_r > start_r else next_start))
+
+    base_schedule = {}
+    pairs_time = {}
+    lessons_count = 0
+
+    for dow, r_start, r_end in day_ranges:
+        day_obj = {}
+        pair_idx = 0
+        rr = r_start
+        while rr < r_end:
+            time_raw = cell_text(rr, 1)
+            tr = parse_time_range(time_raw)
+            if not tr:
+                rr += 1
+                continue
+
+            pair_idx += 1
+            p_key = str(pair_idx)
+            pairs_time.setdefault(p_key, tr)
+            slot_span = merged_by_top.get((rr, 1), (1, 1))[0]
+            if slot_span < 1:
+                slot_span = 1
+
+            if slot_span >= 2:
+                # Проверяем, объединена ли ячейка предмета (both) или разделена (upper/lower)
+                top_span = merged_by_top.get((rr, 2), (1, 1))[0]
+                if top_span >= 2:
+                    entry = parse_lesson_cell(cell_text(rr, 2))
+                    day_obj[p_key] = {"both": entry} if entry else None
+                    if entry:
+                        lessons_count += 1
+                else:
+                    up_entry = parse_lesson_cell(cell_text(rr, 2))
+                    lo_entry = parse_lesson_cell(cell_text(rr + 1, 2))
+                    if up_entry or lo_entry:
+                        slot = {}
+                        if up_entry:
+                            slot["upper"] = up_entry
+                            lessons_count += 1
+                        if lo_entry:
+                            slot["lower"] = lo_entry
+                            lessons_count += 1
+                        day_obj[p_key] = slot
+                    else:
+                        day_obj[p_key] = None
+            else:
+                entry = parse_lesson_cell(cell_text(rr, 2))
+                day_obj[p_key] = {"both": entry} if entry else None
+                if entry:
+                    lessons_count += 1
+
+            rr += slot_span
+
+        base_schedule[dow] = day_obj
+
+    if lessons_count == 0:
+        return None
+
+    return {
+        "base_schedule": base_schedule,
+        "pairs_time": dict(sorted(pairs_time.items(), key=lambda kv: int(kv[0]))),
+        "meta": {
+            "url": base_url,
+            "last_modified": last_modified,
+            "approved_date": approved_date,
+            "header": header_text,
+            "lessons_count": lessons_count,
+        },
+    }
+
+
+def fetch_group_xls_schedule(session: requests.Session, xls_url: str):
+    """Скачивает и парсит актуальное базовое расписание 6993.xls с портала НовГУ."""
     parsed = urlparse(xls_url)
     base_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
     fresh_url = f"{base_url}?rnd={int(time.time())}"
     try:
         r = session.get(fresh_url, timeout=25, headers={"Cache-Control": "no-cache"})
         r.raise_for_status()
-        content = r.content
-        print(f"[XLS] URL={fresh_url} status={r.status_code} bytes={len(content)} "
-              f"ct={r.headers.get('Content-Type')} lm={r.headers.get('Last-Modified')} head={content[:4]!r}")
-        if content[:8] != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
-            print("[XLS] Внимание: файл не похож на бинарный BIFF .xls")
+        res = parse_group_xls(r.content, base_url, r.headers.get("Last-Modified"))
+        if not res:
+            print(f"[XLS] Не удалось распарсить {fresh_url}")
             return None
-        wb = xlrd.open_workbook(file_contents=content, formatting_info=True)
-        sheets_dump = []
-        for s_idx in range(wb.nsheets):
-            sh = wb.sheet_by_index(s_idx)
-            print(f"[XLS] Лист {s_idx}: {sh.name!r} ({sh.nrows}x{sh.ncols}, merged={len(sh.merged_cells)})")
-            merged_map = {}
-            for rlo, rhi, clo, chi in sh.merged_cells:
-                val = str(sh.cell_value(rlo, clo)).strip()
-                if val:
-                    print(f"  MERGED r{rlo}..{rhi-1} c{clo}..{chi-1}: {val!r}")
-                for rr in range(rlo, rhi):
-                    for cc in range(clo, chi):
-                        merged_map[(rr, cc)] = (rlo, clo, rhi - rlo, chi - clo)
-            rows_out = []
-            for rr in range(sh.nrows):
-                cells = []
-                for cc in range(sh.ncols):
-                    v = sh.cell_value(rr, cc)
-                    if v != "" and v is not None:
-                        s = re.sub(r"\s+", " ", str(v)).strip()
-                        if s:
-                            cells.append(f"c{cc}={s}")
-                if cells:
-                    line = f"  r{rr:02d}: " + " | ".join(cells)
-                    print(line)
-                    rows_out.append({"r": rr, "cells": cells})
-            sheets_dump.append({"name": sh.name, "nrows": sh.nrows, "ncols": sh.ncols, "rows": rows_out})
-        return {
-            "url": base_url,
-            "last_modified": r.headers.get("Last-Modified"),
-            "bytes": len(content),
-            "sheets": len(sheets_dump),
-        }
+        print(
+            f"[XLS] OK: {base_url} | lm={res['meta']['last_modified']} | "
+            f"approved={res['meta']['approved_date']} | пар={res['meta']['lessons_count']} | "
+            f"header={res['meta']['header']!r}"
+        )
+        return res
     except Exception as e:
         print(f"[XLS] Ошибка при загрузке {fresh_url}: {e}")
         return None
@@ -586,14 +805,16 @@ def main():
     week_anchor = pick_week_anchor(week_overrides, now_dt)
     calendar_links = collect_calendar_links(session) or existing.get("calendar_links", [])
     xls_url = find_group_xls_url(calendar_links)
-    xls_meta = fetch_and_inspect_group_xls(session, xls_url)
+    xls_parsed = fetch_group_xls_schedule(session, xls_url)
 
     output = {
         "updated_at": now_str,
         "week_anchor": week_anchor,
         "holidays": existing.get("holidays") or DEFAULT_HOLIDAYS,
         "calendar_links": calendar_links,
-        "base_schedule_meta": xls_meta or existing.get("base_schedule_meta"),
+        "base_schedule": xls_parsed["base_schedule"] if xls_parsed else existing.get("base_schedule"),
+        "pairs_time": xls_parsed["pairs_time"] if xls_parsed else existing.get("pairs_time"),
+        "base_schedule_meta": xls_parsed["meta"] if xls_parsed else existing.get("base_schedule_meta"),
         "changes": dict(sorted(changes.items())),
         "week_overrides": dict(sorted(week_overrides.items())),
         "processed_dates": sorted(processed),

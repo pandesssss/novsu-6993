@@ -901,6 +901,9 @@
       font-weight: 700;
       color: var(--muted);
     }
+    .tile-subgroups { display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+    .sg-row { font-size: 0.96rem; font-weight: 700; color: var(--text-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .sg-tag { font-size: 0.78rem; font-weight: 800; padding: 2px 7px; background: var(--diamond-soft); border: 1px solid var(--diamond-line); color: var(--diamond); }
     .room-pill {
       display: inline-flex;
       align-items: center;
@@ -1349,13 +1352,13 @@
           </div>
           <div class="bell-row" data-pair="2">
             <div class="bell-name">2 ПАРА</div>
-            <div class="bell-halves"><span>10:20 – 11:05</span><span class="bell-sep">перерыв 10 мин</span><span>11:15 – 11:40</span></div>
-            <div class="bell-total">10:20 – 11:40</div>
+            <div class="bell-halves"><span>10:20 – 11:05</span><span class="bell-sep">перерыв 10 мин</span><span>11:15 – 12:00</span></div>
+            <div class="bell-total">10:20 – 12:00</div>
           </div>
           <div class="bell-row lunch" data-pair="lunch">
             <div class="bell-name" data-ico="lunch">ОБЕД</div>
             <div class="bell-halves"><span>Большой перерыв</span></div>
-            <div class="bell-total">11:40 – 12:45</div>
+            <div class="bell-total">12:00 – 12:45</div>
           </div>
           <div class="bell-row" data-pair="3">
             <div class="bell-name">3 ПАРА</div>
@@ -1368,7 +1371,7 @@
             <div class="bell-total">14:35 – 16:15</div>
           </div>
         </div>
-        <p class="bell-note">На 2-й паре вторая половина идёт 25 минут перед обеденным перерывом.</p>
+        <p class="bell-note">Время пар подтягивается автоматически из файла расписания 6993.xls на портале НовГУ.</p>
       </section>
     </div>
 
@@ -1427,80 +1430,105 @@ const PX_ICONS = {
   checkLg: '<svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="11" y="4" width="2" height="2" fill="#3ee86e"/><rect x="9" y="6" width="2" height="2" fill="#3ee86e"/><rect x="7" y="8" width="2" height="2" fill="#3ee86e"/><rect x="5" y="10" width="2" height="2" fill="#3ee86e"/><rect x="3" y="8" width="2" height="2" fill="#3ee86e"/></svg>'
 };
 
-const PAIRS_TIME = {
+let PAIRS_TIME = {
   1: { start: '08:30', end: '10:10' },
-  2: { start: '10:20', end: '11:40' },
+  2: { start: '10:20', end: '12:00' },
   3: { start: '12:45', end: '14:25' },
   4: { start: '14:35', end: '16:15' }
 };
 
-const TIMELINE = [
-  { start: 510, end: 555, type: 'pair',  pair: 1, label: '1 пара • 1-я пол.', nextLabel: 'Перерыв 10 мин' },
-  { start: 555, end: 565, type: 'break', pair: 1, label: 'Перерыв (10 мин)', nextLabel: '1 пара • 2-я половина' },
-  { start: 565, end: 610, type: 'pair',  pair: 1, label: '1 пара • 2-я пол.', nextPair: 2 },
-  { start: 610, end: 620, type: 'break', pair: 0, label: 'Перемена (10 мин)', nextPair: 2 },
+function fmtMin(m) {
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+}
 
-  { start: 620, end: 665, type: 'pair',  pair: 2, label: '2 пара • 1-я пол.', nextLabel: 'Перерыв 10 мин' },
-  { start: 665, end: 675, type: 'break', pair: 2, label: 'Перерыв (10 мин)', nextLabel: '2 пара • 2-я половина' },
-  { start: 675, end: 700, type: 'pair',  pair: 2, label: '2 пара • 2-я пол.', nextLabel: 'Обед (11:40–12:45)' },
-  { start: 700, end: 765, type: 'break', pair: 0, label: 'Обед', nextPair: 3, isLunch: true },
+function buildTimeline(pairsTime) {
+  const tl = [];
+  const keys = Object.keys(pairsTime).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+  keys.forEach((p, idx) => {
+    const pt = pairsTime[p];
+    const s = parseTimeToMinutes(pt.start);
+    const e = parseTimeToMinutes(pt.end);
+    const nextP = keys[idx + 1];
+    const nextPt = nextP ? pairsTime[nextP] : null;
+    const nextS = nextPt ? parseTimeToMinutes(nextPt.start) : null;
+    const total = e - s;
 
-  { start: 765, end: 810, type: 'pair',  pair: 3, label: '3 пара • 1-я пол.', nextLabel: 'Перерыв 10 мин' },
-  { start: 810, end: 820, type: 'break', pair: 3, label: 'Перерыв (10 мин)', nextLabel: '3 пара • 2-я половина' },
-  { start: 820, end: 865, type: 'pair',  pair: 3, label: '3 пара • 2-я пол.', nextPair: 4 },
-  { start: 865, end: 875, type: 'break', pair: 0, label: 'Перемена (10 мин)', nextPair: 4 },
+    if (total >= 80) {
+      const h1End = s + 45;
+      const h2Start = h1End + 10;
+      tl.push({ start: s, end: h1End, type: 'pair', pair: p, label: `${p} пара • 1-я пол.`, nextLabel: 'Перерыв 10 мин' });
+      tl.push({ start: h1End, end: h2Start, type: 'break', pair: p, label: 'Перерыв (10 мин)', nextLabel: `${p} пара • 2-я половина` });
+      if (nextP === 3 && nextS && nextS - e >= 25) {
+        tl.push({ start: h2Start, end: e, type: 'pair', pair: p, label: `${p} пара • 2-я пол.`, nextLabel: `Обед (${fmtMin(e)}–${fmtMin(nextS)})` });
+      } else if (nextP) {
+        tl.push({ start: h2Start, end: e, type: 'pair', pair: p, label: `${p} пара • 2-я пол.`, nextPair: nextP });
+      } else {
+        tl.push({ start: h2Start, end: e, type: 'pair', pair: p, label: `${p} пара • 2-я пол.`, nextLabel: 'Конец учебного дня' });
+      }
+    } else {
+      tl.push({ start: s, end: e, type: 'pair', pair: p, label: `${p} пара`, nextPair: nextP || undefined, nextLabel: nextP ? undefined : 'Конец учебного дня' });
+    }
 
-  { start: 875, end: 920, type: 'pair',  pair: 4, label: '4 пара • 1-я пол.', nextLabel: 'Перерыв 10 мин' },
-  { start: 920, end: 930, type: 'break', pair: 4, label: 'Перерыв (10 мин)', nextLabel: '4 пара • 2-я половина' },
-  { start: 930, end: 975, type: 'pair',  pair: 4, label: '4 пара • 2-я пол.', nextLabel: 'Конец учебного дня' }
-];
+    if (nextP && nextS && nextS > e) {
+      const gap = nextS - e;
+      const isLunch = p === 2 && gap >= 25;
+      tl.push({ start: e, end: nextS, type: 'break', pair: 0, label: isLunch ? 'Обед' : `Перемена (${gap} мин)`, nextPair: nextP, isLunch });
+    }
+  });
+  return tl;
+}
 
-const BASE_SCHEDULE = {
+let TIMELINE = buildTimeline(PAIRS_TIME);
+
+// Актуальный fallback из portal.novsu.ru/npe/files/_timetable/ptk/6993.xls (от 24.12.2026)
+let BASE_SCHEDULE = {
   1: {
-    1: {
-      upper: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' },
-      lower: { subject: 'Физика', teacher: 'Комаров В.С.', room: 'ауд. 317' }
+    1: { both: { subject: 'Физическая культура', teacher: 'Демченко Д.Л.', room: 'СП зал' } },
+    2: {
+      both: {
+        subject: 'Информатика',
+        teacher: 'Ильин В.Р. / Крежова Е.Д.',
+        room: 'ауд. 123 / ауд. 416',
+        subgroups: [
+          { subject: 'Информатика (п/г 1)', teacher: 'Ильин В.Р.', room: 'ауд. 123' },
+          { subject: 'Информатика (п/г 2)', teacher: 'Крежова Е.Д.', room: 'ауд. 416' }
+        ]
+      }
     },
-    2: { both: { subject: 'Литература', teacher: 'Таранец И.В.', room: 'ауд. 311' } },
-    3: { both: { subject: 'Иностранный язык (п/г 2)', teacher: 'Плаксина И.А.', room: 'ауд. 406' } },
-    4: { both: { subject: 'Информатика', teacher: 'Ильин В.Р.', room: 'ауд. 123' } }
+    3: { both: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' } },
+    4: { both: { subject: 'Иностранный язык (п/г 1)', teacher: 'Плаксина И.А.', room: 'ауд. 406' } }
   },
   2: {
     1: { both: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' } },
-    2: { both: { subject: 'Физика', teacher: 'Комаров В.С.', room: 'ауд. 317' } },
-    3: { both: { subject: 'История', teacher: 'Фролова Т.А.', room: 'ауд. 119' } },
-    4: {
-      upper: { subject: 'Основы безопасности и защиты Родины', teacher: 'Голубева Г.А.', room: 'ауд. 221' },
-      lower: { subject: 'Информатика', teacher: 'Ильин В.Р.', room: 'ауд. 123' }
-    }
+    2: { both: { subject: 'Литература', teacher: 'Таранец И.В.', room: 'ауд. 311' } },
+    3: { both: { subject: 'География', teacher: 'Базарова Е.В.', room: 'ауд. 310' } },
+    4: { both: { subject: 'Иностранный язык (п/г 2)', teacher: 'Плаксина И.А.', room: 'ауд. 406' } }
   },
   3: {
     1: { both: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' } },
-    2: { both: { subject: 'Химия', teacher: 'Пахомова Л.Д.', room: 'ауд. 315' } },
-    3: { both: { subject: 'География', teacher: 'Базарова Е.В.', room: 'ауд. 310' } },
-    4: null
+    2: { both: { subject: 'Русский язык', teacher: 'Таранец И.В.', room: 'ауд. 311' } },
+    3: { both: { subject: 'Информатика', teacher: 'Ильин В.Р.', room: 'ауд. 123' } },
+    4: {
+      upper: { subject: 'Индивидуальный проект', teacher: 'Ильин В.Р.', room: 'ауд. 123' },
+      lower: { subject: 'Основы безопасности и защиты Родины', teacher: 'Голубева Г.А.', room: 'ауд. 221' }
+    }
   },
   4: {
     1: {
       upper: { subject: 'Литература', teacher: 'Таранец И.В.', room: 'ауд. 311' },
-      lower: { subject: 'История', teacher: 'Фролова Т.А.', room: 'ауд. 202' }
+      lower: { subject: 'Физика', teacher: 'Комаров В.С.', room: 'ауд. 317' }
     },
-    2: { both: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' } },
-    3: { both: { subject: 'Русский язык', teacher: 'Таранец И.В.', room: 'ауд. 311' } },
-    4: { both: { subject: 'Иностранный язык (п/г 1)', teacher: 'Плаксина И.А.', room: 'ауд. 406' } }
+    2: { both: { subject: 'История', teacher: 'Фролова Т.А.', room: '' } },
+    3: { both: { subject: 'Химия', teacher: 'Пахомова Л.Д.', room: 'ауд. 315' } },
+    4: { both: { subject: 'Обществознание', teacher: 'Воробьев М.А.', room: 'ауд. 412' } }
   },
   5: {
-    1: null,
-    2: { both: { subject: 'Основы безопасности и защиты Родины', teacher: 'Голубева Г.А.', room: 'ауд. 221' } },
-    3: { both: { subject: 'Обществознание', teacher: 'Воробьев М.А.', room: 'ауд. 412' } },
-    4: { both: { subject: 'Биология', teacher: 'Зазяблая', room: 'ауд. 310' } }
+    1: { both: { subject: 'История', teacher: 'Фролова Т.А.', room: '' } },
+    2: { both: { subject: 'Математика', teacher: 'Ширина Т.С.', room: 'ауд. 410' } },
+    3: { both: { subject: 'Физика', teacher: 'Комаров В.С.', room: 'ауд. 317' } },
+    4: { both: { subject: 'Биология', teacher: 'Зазяблая Ю.Р.', room: '' } }
   },
-  6: {
-    1: null,
-    2: { both: { subject: 'Физическая культура', teacher: 'Демченко Д.Л.', room: 'СП зал' } },
-    3: null,
-    4: null
-  }
+  6: { 1: null, 2: null, 3: null, 4: null }
 };
 
 const EXAMS = {
@@ -1748,7 +1776,8 @@ function normalizeLesson(pair, base, ch) {
     }
     return {
       pair, base, change: null, status: 'normal',
-      title: base.subject, oldTitle: '', room: base.room || '', oldRoom: '', teacher: base.teacher || ''
+      title: base.subject, oldTitle: '', room: base.room || '', oldRoom: '', teacher: base.teacher || '',
+      subgroups: Array.isArray(base.subgroups) ? base.subgroups : null
     };
   }
   const chText = String(ch.change || '').trim();
@@ -2018,7 +2047,15 @@ function createPairTile(item, isCurrent, delayMs) {
   } else {
     badge = isCurrent ? '<span class="tag green">Сейчас идёт</span>' : '';
     mid = `<div class="tile-subj">${escapeHtml(item.title)}</div>`;
-    foot = `<span class="room-pill">${escapeHtml(item.room)}</span><span>${escapeHtml(item.teacher)}</span>`;
+    if (item.subgroups && item.subgroups.length >= 2) {
+      foot = `<div class="tile-subgroups">${item.subgroups.map(sg => {
+        const m = String(sg.subject || '').match(/п\/г\s*\d+/i);
+        const tag = m ? m[0].toLowerCase() : 'п/г';
+        return `<div class="sg-row"><span class="sg-tag">${escapeHtml(tag)}</span><span>${escapeHtml(sg.teacher || '')}</span>${sg.room ? `<span class="room-pill">${escapeHtml(sg.room)}</span>` : ''}</div>`;
+      }).join('')}</div>`;
+    } else {
+      foot = `${item.room ? `<span class="room-pill">${escapeHtml(item.room)}</span>` : '<span class="room-pill">ауд. уточняется</span>'}${item.teacher ? `<span>${escapeHtml(item.teacher)}</span>` : ''}`;
+    }
   }
 
   tile.innerHTML = `
@@ -2042,11 +2079,12 @@ function renderSchedule() {
   weekPill.textContent = wt === 'upper' ? '▲ Верхняя' : '▼ Нижняя';
   weekPill.classList.toggle('lower', wt === 'lower');
 
-  const isSem2 = key >= '2027-01-11';
-  const anchor = getConsensusWeekAnchor();
-  document.getElementById('weekSource').textContent = isSem2
-    ? '• следим за расписанием 2 сем.'
-    : (anchor.source === 'docx_consensus' || anchor.source === 'consensus' ? '• по графику НовГУ' : '• локальный график');
+  const meta = changesData.base_schedule_meta;
+  const lm = meta && meta.last_modified ? new Date(meta.last_modified) : null;
+  const lmText = lm && !Number.isNaN(lm.getTime()) ? `от ${lm.toLocaleDateString('ru-RU')}` : '';
+  document.getElementById('weekSource').textContent = changesData.base_schedule
+    ? `• расписание с НовГУ ${lmText}`.trim()
+    : '• расписание 6993.xls';
 
   if (viewMode === 'week') { renderWeekGrid(); return; }
   if (viewMode === 'bells') return;
@@ -2152,9 +2190,11 @@ function renderSchedule() {
   });
   board.appendChild(row1);
 
+  const lunchTime = (PAIRS_TIME[2] && PAIRS_TIME[3]) ? `${PAIRS_TIME[2].end} – ${PAIRS_TIME[3].start}` : '12:00 – 12:45';
+  const lunchGap = (PAIRS_TIME[2] && PAIRS_TIME[3]) ? Math.max(0, parseTimeToMinutes(PAIRS_TIME[3].start) - parseTimeToMinutes(PAIRS_TIME[2].end)) : 45;
   const lunch = document.createElement('div');
   lunch.className = 'lunch-bar';
-  lunch.innerHTML = `<span class="lunch-left">${PX_ICONS.lunch}<span>Обеденный перерыв</span></span><span>11:40 – 12:45 • 1 ч 05 мин</span>`;
+  lunch.innerHTML = `<span class="lunch-left">${PX_ICONS.lunch}<span>Обеденный перерыв</span></span><span>${lunchTime}${lunchGap ? ` • ${lunchGap} мин` : ''}</span>`;
   board.appendChild(lunch);
 
   const row2 = document.createElement('div');
@@ -2236,7 +2276,7 @@ function renderWeekGrid() {
             if (item.status === 'changed') {
               return `<div class="wc-row"><span class="wc-time">${escapeHtml(pt)}</span><div><div class="wc-subj changed">${escapeHtml(item.title)}</div><div class="wc-room">${escapeHtml(item.room || 'Замена')}</div></div></div>`;
             }
-            return `<div class="wc-row"><span class="wc-time">${escapeHtml(pt)}</span><div><div class="wc-subj">${escapeHtml(item.title)}</div><div class="wc-room">${escapeHtml(item.room)}</div></div></div>`;
+            return `<div class="wc-row"><span class="wc-time">${escapeHtml(pt)}</span><div><div class="wc-subj">${escapeHtml(item.title)}</div><div class="wc-room">${escapeHtml(item.room || item.teacher || 'ауд. уточняется')}</div></div></div>`;
           }).join('');
     }
 
@@ -2458,8 +2498,11 @@ function updateLive() {
     heroCard.className = 'hero-banner ' + (isBreak ? 'mode-break' : 'mode-live');
     chip.className = 'status-chip ' + (isBreak ? 'break' : 'live');
     statusText.textContent = activeBlock.label;
-    titleEl.textContent = isBreak ? (activeBlock.isLunch ? 'Обеденный перерыв' : activeBlock.label) : info.title;
-    subEl.textContent = isBreak ? (activeBlock.isLunch ? '11:40 – 12:45' : 'Время размяться') : info.sub;
+  const lunchText = (PAIRS_TIME[2] && PAIRS_TIME[3])
+    ? `${PAIRS_TIME[2].end} – ${PAIRS_TIME[3].start}`
+    : '12:00 – 12:45';
+  titleEl.textContent = isBreak ? (activeBlock.isLunch ? 'Обеденный перерыв' : activeBlock.label) : info.title;
+  subEl.textContent = isBreak ? (activeBlock.isLunch ? lunchText : 'Время размяться') : info.sub;
     caption.textContent = isBreak ? 'осталось' : 'до перерыва';
     digits.className = 'timer-digits' + (isBreak ? ' break' : '');
     digits.textContent = fmt(left);
@@ -2592,6 +2635,48 @@ document.addEventListener('keydown', (e) => {
   else if ((k === 'c' || k === 'с') && !e.ctrlKey && !e.metaKey) copySchedule();
 });
 
+function applyRemoteSchedule() {
+  if (changesData.base_schedule && typeof changesData.base_schedule === 'object' && Object.keys(changesData.base_schedule).length > 0) {
+    BASE_SCHEDULE = changesData.base_schedule;
+  }
+  if (changesData.pairs_time && typeof changesData.pairs_time === 'object' && Object.keys(changesData.pairs_time).length > 0) {
+    PAIRS_TIME = changesData.pairs_time;
+    TIMELINE = buildTimeline(PAIRS_TIME);
+    renderBellsBoard();
+  }
+}
+
+function renderBellsBoard() {
+  const board = document.getElementById('bellsBoard');
+  if (!board) return;
+  const keys = Object.keys(PAIRS_TIME).map(Number).filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+  const rows = [];
+  keys.forEach((p, idx) => {
+    const pt = PAIRS_TIME[p];
+    const s = parseTimeToMinutes(pt.start);
+    const e = parseTimeToMinutes(pt.end);
+    const total = e - s;
+    const h1 = `${fmtMin(s)} – ${fmtMin(s + 45)}`;
+    const h2 = `${fmtMin(s + 55)} – ${fmtMin(e)}`;
+    rows.push(`<div class="bell-row" data-pair="${p}">
+      <div class="bell-name">${p} ПАРА</div>
+      <div class="bell-halves">${total >= 80 ? `<span>${h1}</span><span class="bell-sep">перерыв 10 мин</span><span>${h2}</span>` : `<span>${pt.start} – ${pt.end}</span>`}</div>
+      <div class="bell-total">${pt.start} – ${pt.end}</div>
+    </div>`);
+    if (p === 2 && keys[idx + 1] === 3) {
+      const nS = parseTimeToMinutes(PAIRS_TIME[3].start);
+      if (nS > e) {
+        rows.push(`<div class="bell-row lunch" data-pair="lunch">
+          <div class="bell-name">${PX_ICONS.lunch}<span>ОБЕД</span></div>
+          <div class="bell-halves"><span>Большой перерыв (${nS - e} мин)</span></div>
+          <div class="bell-total">${pt.end} – ${PAIRS_TIME[3].start}</div>
+        </div>`);
+      }
+    }
+  });
+  board.innerHTML = rows.join('');
+}
+
 async function loadChanges() {
   try {
     const res = await fetch('changes.json?t=' + Date.now(), { cache: 'no-store' });
@@ -2599,8 +2684,11 @@ async function loadChanges() {
     const data = await res.json();
     if (!data || typeof data !== 'object') throw new Error('Bad JSON');
     changesData = data;
+    applyRemoteSchedule();
+    const meta = changesData.base_schedule_meta;
+    const srcName = meta && meta.url ? `<a href="${escapeHtml(meta.url)}" target="_blank" rel="noopener noreferrer">6993.xls</a>` : '';
     document.getElementById('footer').innerHTML =
-      `Обновлено: <strong>${escapeHtml(changesData.updated_at || 'только что')}</strong> МСК • Источник: <a href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer">portal.novsu.ru</a>`;
+      `Обновлено: <strong>${escapeHtml(changesData.updated_at || 'только что')}</strong> МСК ${srcName ? '• ' + srcName : ''} • Замены: <a href="${SOURCE_URL}" target="_blank" rel="noopener noreferrer">portal.novsu.ru</a>`;
     renderAll();
   } catch {
     document.getElementById('footer').innerHTML =
