@@ -11,8 +11,31 @@ from bs4 import BeautifulSoup
 from docx import Document
 
 PAGE_URL = "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473211"
+SPO_TIMETABLE_URL = "https://portal.novsu.ru/univer/timetable/spo/"
 TARGET_GROUP = "6993"
 START_DATE = "2026-09-01"
+SEMESTER_START_MONDAY = "2026-08-31"
+SEMESTER2_START = "2027-01-11"
+DEFAULT_HOLIDAYS = [
+    {
+        "start": "2026-12-21",
+        "end": "2027-01-10",
+        "title": "Зимние каникулы",
+        "sub": "с 21 декабря по 10 января — выход 11 января (экзамены 21 и 24 дек)",
+        "iconKey": "snow",
+    },
+    {
+        "start": "2027-07-01",
+        "end": "2027-08-31",
+        "title": "Летние каникулы",
+        "sub": "Пар нет — можно отдыхать",
+        "iconKey": "sun",
+    },
+]
+CALENDAR_LINK_RE = re.compile(
+    r"график|каникул|семестр|экзамен|аттестац|расписани|птк|6993|2027",
+    re.IGNORECASE,
+)
 CHANGES_FILE = "changes.json"
 HEADERS = {
     "User-Agent": (
@@ -327,21 +350,90 @@ def save_json_atomic(path: str, payload: dict):
 
 
 def pick_week_anchor(week_overrides: dict, now_dt: datetime):
+    """Определяет якорь верхней/нижней недели по консенсусу недель (устойчиво к опечаткам в шапке docx)."""
     if not week_overrides:
         return None
     max_allowed = (now_dt + timedelta(days=14)).strftime("%Y-%m-%d")
-    valid_dates = sorted(
-        (d for d in week_overrides.keys() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and d <= max_allowed),
-        reverse=True,
-    )
-    if not valid_dates:
-        valid_dates = sorted(week_overrides.keys(), reverse=True)
-    latest_date = valid_dates[0]
-    return {
-        "date": latest_date,
-        "type": week_overrides[latest_date],
-        "source": "docx",
+    valid = {
+        d: v
+        for d, v in week_overrides.items()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) and d <= max_allowed and v in ("upper", "lower")
     }
+    if not valid:
+        return None
+
+    # Если во 2-м семестре (>= 2027-01-11) уже накопилось 2+ дня с типом недели, доверяем новой фазе
+    sem2 = {d: v for d, v in valid.items() if d >= SEMESTER2_START}
+    pool = sem2 if len(sem2) >= 2 else valid
+
+    by_week = {}
+    for d, v in pool.items():
+        dt = datetime.strptime(d, "%Y-%m-%d")
+        mon = (dt - timedelta(days=dt.weekday())).strftime("%Y-%m-%d")
+        by_week.setdefault(mon, {"upper": 0, "lower": 0})[v] += 1
+
+    base_mon = datetime.strptime(SEMESTER_START_MONDAY, "%Y-%m-%d")
+    phase_upper = 0
+    phase_lower = 0
+    anomalies = []
+
+    for mon, counts in sorted(by_week.items()):
+        maj = "upper" if counts["upper"] >= counts["lower"] else "lower"
+        dt_mon = datetime.strptime(mon, "%Y-%m-%d")
+        w_idx = (dt_mon - base_mon).days // 7
+        if (w_idx % 2 == 0 and maj == "upper") or (w_idx % 2 == 1 and maj == "lower"):
+            phase_upper += 1
+        else:
+            phase_lower += 1
+        if counts["upper"] > 0 and counts["lower"] > 0:
+            anomalies.append(mon)
+
+    chosen = "upper" if phase_upper >= phase_lower else "lower"
+    # Подсветим недели, которые целиком расходятся с итоговой фазой (копипаст-опечатки колледжа)
+    for mon, counts in sorted(by_week.items()):
+        maj = "upper" if counts["upper"] >= counts["lower"] else "lower"
+        dt_mon = datetime.strptime(mon, "%Y-%m-%d")
+        w_idx = (dt_mon - base_mon).days // 7
+        expected = chosen if w_idx % 2 == 0 else ("lower" if chosen == "upper" else "upper")
+        if maj != expected and mon not in anomalies:
+            anomalies.append(mon)
+
+    result = {
+        "date": SEMESTER_START_MONDAY,
+        "type": chosen,
+        "source": "docx_consensus",
+    }
+    if anomalies:
+        result["anomaly_weeks"] = sorted(anomalies)
+    return result
+
+
+def collect_calendar_links(session: requests.Session):
+    """Собирает ссылки на расписание, календарный учебный график и 2-й семестр с портала НовГУ."""
+    found = []
+    seen = set()
+    for page in (SPO_TIMETABLE_URL, PAGE_URL):
+        try:
+            r = session.get(page, timeout=20)
+            r.raise_for_status()
+            soup = BeautifulSoup(normalize_html_response(r), "html.parser")
+            for a in soup.find_all("a", href=True):
+                href = a["href"].strip()
+                text = re.sub(r"\s+", " ", a.get_text(" ", strip=True))
+                if not href or not text or href.startswith(("#", "javascript:", "mailto:", "tel:")):
+                    continue
+                if not CALENDAR_LINK_RE.search(text) and not CALENDAR_LINK_RE.search(href):
+                    continue
+                full_url = urljoin(page, href)
+                if not is_novsu_url(full_url) or full_url in seen:
+                    continue
+                seen.add(full_url)
+                found.append({"title": text[:120], "url": full_url})
+                if len(found) >= 20:
+                    return found
+        except Exception as e:
+            print(f"Не удалось проверить ссылки календаря на {page}: {e}")
+    return found
 
 
 def main():
@@ -426,10 +518,13 @@ def main():
             print(f"Ошибка при обработке {url} ({link_text}): {e}")
 
     week_anchor = pick_week_anchor(week_overrides, now_dt)
+    calendar_links = collect_calendar_links(session) or existing.get("calendar_links", [])
 
     output = {
         "updated_at": now_str,
         "week_anchor": week_anchor,
+        "holidays": existing.get("holidays") or DEFAULT_HOLIDAYS,
+        "calendar_links": calendar_links,
         "changes": dict(sorted(changes.items())),
         "week_overrides": dict(sorted(week_overrides.items())),
         "processed_dates": sorted(processed),
