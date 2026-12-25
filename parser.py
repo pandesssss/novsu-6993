@@ -622,11 +622,11 @@ def parse_group_xls(content: bytes, base_url: str, last_modified: str = None):
     if not day_starts:
         return None
 
-    # Уточняем концы дней, если день не был объединён
+    # Всегда идём до начала следующего дня недели (в xls объединение колонки дня иногда обрывается раньше конца дня!)
     day_ranges = []
-    for i, (dow, start_r, end_r) in enumerate(day_starts):
+    for i, (dow, start_r, _end_r) in enumerate(day_starts):
         next_start = day_starts[i + 1][1] if i + 1 < len(day_starts) else sh.nrows
-        day_ranges.append((dow, start_r, min(end_r, next_start) if end_r > start_r else next_start))
+        day_ranges.append((dow, start_r, next_start))
 
     base_schedule = {}
     pairs_time = {}
