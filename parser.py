@@ -3,15 +3,18 @@ import json
 import os
 import re
 import tempfile
+import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import unquote, urljoin, urlparse
 
 import requests
+import xlrd
 from bs4 import BeautifulSoup
 from docx import Document
 
 PAGE_URL = "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473211"
 SPO_TIMETABLE_URL = "https://portal.novsu.ru/univer/timetable/spo/"
+GROUP_XLS_FALLBACK = "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls"
 TARGET_GROUP = "6993"
 START_DATE = "2026-09-01"
 SEMESTER_START_MONDAY = "2026-08-31"
@@ -436,6 +439,69 @@ def collect_calendar_links(session: requests.Session):
     return found
 
 
+def find_group_xls_url(calendar_links: list) -> str:
+    for item in calendar_links:
+        url = (item.get("url") or "").strip()
+        if not url or not is_novsu_url(url):
+            continue
+        low = url.lower()
+        if f"/{TARGET_GROUP}.xls" in low or f"/{TARGET_GROUP}.xlsx" in low:
+            return url
+    return GROUP_XLS_FALLBACK
+
+
+def fetch_and_inspect_group_xls(session: requests.Session, xls_url: str):
+    """Скачивает 6993.xls с обходом кэша и печатает структуру листов/ячеек для точного парсинга."""
+    parsed = urlparse(xls_url)
+    base_url = f"{parsed.scheme}://{parsed.netloc}{parsed.path}"
+    fresh_url = f"{base_url}?rnd={int(time.time())}"
+    try:
+        r = session.get(fresh_url, timeout=25, headers={"Cache-Control": "no-cache"})
+        r.raise_for_status()
+        content = r.content
+        print(f"[XLS] URL={fresh_url} status={r.status_code} bytes={len(content)} "
+              f"ct={r.headers.get('Content-Type')} lm={r.headers.get('Last-Modified')} head={content[:4]!r}")
+        if content[:8] != b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1":
+            print("[XLS] Внимание: файл не похож на бинарный BIFF .xls")
+            return None
+        wb = xlrd.open_workbook(file_contents=content, formatting_info=True)
+        sheets_dump = []
+        for s_idx in range(wb.nsheets):
+            sh = wb.sheet_by_index(s_idx)
+            print(f"[XLS] Лист {s_idx}: {sh.name!r} ({sh.nrows}x{sh.ncols}, merged={len(sh.merged_cells)})")
+            merged_map = {}
+            for rlo, rhi, clo, chi in sh.merged_cells:
+                val = str(sh.cell_value(rlo, clo)).strip()
+                if val:
+                    print(f"  MERGED r{rlo}..{rhi-1} c{clo}..{chi-1}: {val!r}")
+                for rr in range(rlo, rhi):
+                    for cc in range(clo, chi):
+                        merged_map[(rr, cc)] = (rlo, clo, rhi - rlo, chi - clo)
+            rows_out = []
+            for rr in range(sh.nrows):
+                cells = []
+                for cc in range(sh.ncols):
+                    v = sh.cell_value(rr, cc)
+                    if v != "" and v is not None:
+                        s = re.sub(r"\s+", " ", str(v)).strip()
+                        if s:
+                            cells.append(f"c{cc}={s}")
+                if cells:
+                    line = f"  r{rr:02d}: " + " | ".join(cells)
+                    print(line)
+                    rows_out.append({"r": rr, "cells": cells})
+            sheets_dump.append({"name": sh.name, "nrows": sh.nrows, "ncols": sh.ncols, "rows": rows_out})
+        return {
+            "url": base_url,
+            "last_modified": r.headers.get("Last-Modified"),
+            "bytes": len(content),
+            "sheets": len(sheets_dump),
+        }
+    except Exception as e:
+        print(f"[XLS] Ошибка при загрузке {fresh_url}: {e}")
+        return None
+
+
 def main():
     msk = timezone(timedelta(hours=3))
     now_dt = datetime.now(msk)
@@ -519,12 +585,15 @@ def main():
 
     week_anchor = pick_week_anchor(week_overrides, now_dt)
     calendar_links = collect_calendar_links(session) or existing.get("calendar_links", [])
+    xls_url = find_group_xls_url(calendar_links)
+    xls_meta = fetch_and_inspect_group_xls(session, xls_url)
 
     output = {
         "updated_at": now_str,
         "week_anchor": week_anchor,
         "holidays": existing.get("holidays") or DEFAULT_HOLIDAYS,
         "calendar_links": calendar_links,
+        "base_schedule_meta": xls_meta or existing.get("base_schedule_meta"),
         "changes": dict(sorted(changes.items())),
         "week_overrides": dict(sorted(week_overrides.items())),
         "processed_dates": sorted(processed),
