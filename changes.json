@@ -1,5 +1,5 @@
 {
-  "updated_at": "28.12.2026 14:39",
+  "updated_at": "28.12.2026 15:43",
   "week_anchor": {
     "date": "2026-08-31",
     "type": "upper",
@@ -52,11 +52,7 @@
     },
     {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=396221"
-    },
-    {
-      "title": "5991",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/5991.xls?rnd=666993"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=285863"
     },
     {
       "title": "Расписание колледжей",
@@ -64,7 +60,7 @@
     },
     {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=958292"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=371545"
     }
   ],
   "base_schedule": {
