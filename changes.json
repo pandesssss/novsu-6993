@@ -1,5 +1,5 @@
 {
-  "updated_at": "30.12.2026 11:47",
+  "updated_at": "30.12.2026 12:40",
   "week_anchor": {
     "date": "2026-08-31",
     "type": "upper",
@@ -52,15 +52,19 @@
     },
     {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=947056"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=19648"
     },
     {
       "title": "Расписание колледжей",
       "url": "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=1473210"
     },
     {
+      "title": "январь 2027",
+      "url": "https://portal.novsu.ru/univer/timetable/spo/i.1473214//?id=2509017"
+    },
+    {
       "title": "6993",
-      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=902541"
+      "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls?rnd=606137"
     }
   ],
   "base_schedule": {
@@ -263,7 +267,7 @@
   },
   "base_schedule_meta": {
     "url": "https://portal.novsu.ru/npe/files/_timetable/ptk/6993.xls",
-    "last_modified": "Mon, 28 Dec 2026 12:52:18 GMT",
+    "last_modified": "Wed, 30 Dec 2026 08:52:52 GMT",
     "approved_date": "2026-12-28",
     "header": "2025-2026 учебный год, 2 семестр",
     "lessons_count": 22
@@ -348,6 +352,14 @@
         "change": "",
         "room": "Не будет"
       }
+    },
+    "2027-01-11": {
+      "2": {
+        "original": "Информатика, п/г 1, Ильин В.Р., ауд.123, информатика, п/г 2, Крежова Е.Д.",
+        "change": "п/г Ильин",
+        "room": "Не будет",
+        "cancelled": true
+      }
     }
   },
   "week_overrides": {
@@ -429,7 +441,8 @@
     "2026-12-14": "upper",
     "2026-12-16": "upper",
     "2026-12-18": "upper",
-    "2026-12-19": "upper"
+    "2026-12-19": "upper",
+    "2027-01-11": "lower"
   },
   "processed_dates": [
     "2026-09-02",
@@ -510,10 +523,12 @@
     "2026-12-14",
     "2026-12-16",
     "2026-12-18",
-    "2026-12-19"
+    "2026-12-19",
+    "2027-01-11"
   ],
   "processed_urls": {
     "https://portal.novsu.ru/file/2506774": "2026-12-18",
-    "https://portal.novsu.ru/file/2507370": "2026-12-19"
+    "https://portal.novsu.ru/file/2507370": "2026-12-19",
+    "https://portal.novsu.ru/file/2509018": "2027-01-11"
   }
 }
